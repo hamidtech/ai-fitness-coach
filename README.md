@@ -1,58 +1,14 @@
-# AI Fitness Coach
+# FitAtlas
+English-first health PWA • technical design study. Sample data only. No real accounts, imports, tracking or private credentials in this branch.
 
-An offline-first Android workout tracker and camera-based form coach with English and Persian interfaces. This repository also includes a React web preview for exploring the interface and exercise logic.
+Use Node 24, run `npm ci`, then `npm run dev`. For the production bundle run `npm run build` and `npm run preview`. The model is bundled locally. Rotate, zoom, switch front/back and bone/muscle layers, tap regions and try native-script food search. The sample charts are illustrative. The web manifest is a starting point; offline functionality is pending.
 
-## Install and start
-
-1. Open the latest successful [Android APK build](https://github.com/hamidtech/ai-fitness-coach/actions/workflows/android-apk.yml) in GitHub Actions.
-2. Download the `ai-fitness-coach-debug-apk` artifact, extract the ZIP, and install the APK on Android 8.0 or later. GitHub may require sign-in to download the artifact.
-3. Finish the first-run profile setup. You can skip optional body metrics and connect Health Connect later.
-
-## What you can do
-
-| Feature | Where to find it |
-| --- | --- |
-| Start and track a workout | **Start** is in the center of the bottom bar. Log sets, reps, weights or hold times. Every exercise can use on-device skeleton tracking and a positioning guide. Four have dedicated form analyzers; other repetition movements offer two-pose calibration and manual correction. |
-| Find exercises | **Exercises → Source** shows the available catalogs and exercise counts. Search by name and combine equipment, muscle group, video and Zing guide filters. |
-| Download or import exercise media | Download an available demo below the preview on the exercise detail screen. Play a saved video there offline or use the media manager to import a personal photo, GIF, or MP4. Download options depend on the exercise and its source. |
-| Update the exercise catalog | In **Exercises**, use **Check for catalog updates**. The same action is under **Settings → Exercise catalog**. The app keeps the last valid catalog for offline use. |
-| Make a routine | Open **Plan** from Home after enabling it in **Settings → App features**. Build a weekly schedule, run saved rotations, create an adaptive session, or repeat a fitness check-in. |
-| Inspect workout history and progress | Open **History** in Simple mode. Enable progress charts to see activity, streaks, muscle groups, and estimated strength records under **Progress**. |
-| Analyze workouts with AI | Open **AI Analysis** from the bottom bar. Use rule-based feedback or configure a supported on-device model or external provider in Settings. External analysis requires consent to share the workout summary. |
-| Customize the interface | **Home → Settings → App features** switches between Simple and Advanced layouts and controls which optional sections appear. Settings also includes language, appearance, Health Connect, and licenses. |
-| Pin Android widgets | Add **Quick Workout & Daily Activity** or **Workout & Daily Motivation** from your launcher’s widget picker. They read saved workouts and the app’s daily quote. |
-
-The built-in library, offline catalog, manual tracking, and workout history work without an account. Catalog updates and optional media downloads use the network. Camera processing for all movements runs on the phone. Review source attribution and media terms under **Settings → Licenses and credits**.
-
-## Project layout
-
-| Path | Contents |
-| --- | --- |
-| [android-app/](android-app/) | Kotlin and Jetpack Compose app, CameraX and MediaPipe tracking, Room and DataStore, tests, and native widgets |
-| [catalog-content/](catalog-content/) | Versioned public exercise feed, packaging tool, and offline-safe update contract |
-| [src/](src/) | React and Vite preview with the browser workspace and analyzer lab |
-| [docs/](docs/) | Feature and design notes, including the OpenGym comparison |
-
-## Build and test
-
-Use JDK 17, Android SDK Platform 36, and the checked-in Gradle wrapper.
-
-```bash
-cd android-app
-bash ./gradlew :app:testDebugUnitTest :app:lintDebug :app:assembleDebug
-# With an emulator or Android device connected:
-bash ./gradlew :app:connectedDebugAndroidTest
-```
-
-The APK is written to `android-app/app/build/outputs/apk/debug/app-debug.apk`. See the [Android guide](android-app/README.md) for camera troubleshooting and the device test checklist.
-
-Run the browser preview from the repository root with a Node.js version supported by the pinned Vite version.
-
-```bash
-npm install
-npm run dev
-```
-
-## Publish exercise updates
-
-Increment the catalog version, validate the package, and publish it under `catalog-content/` on `main`. Android reads the pack from that branch. Catalog-only changes go through the [Exercise Catalog workflow](.github/workflows/exercise-catalog.yml) without rebuilding the APK. The [catalog publishing guide](catalog-content/README.md) describes stable IDs, thumbnails, and license and checksum requirements for media.
+## Design decisions
+- Keep the Android release feed stable on main until a compatibility path is verified. Reuse the archive's stable exercise IDs, versioned catalog contract, source attribution and last-good-version validation. Do not repackage noncommercial media for commercial use. Map legacy movement IDs to canonical IDs with provenance and confidence.
+- Three.js GLTFLoader + Meshopt + OrbitControls + Raycaster. Prototype uses [Open Anatomy](https://github.com/MervinR07/open-anatomy-3d) with [credits](ATTRIBUTION.md). Combined upper-arm meshes cannot isolate biceps from triceps. Evaluate [Z-Anatomy](https://github.com/Z-Anatomy/Models-of-human-anatomy) as a separate licensed asset pipeline. Require per-muscle IDs, verified left/right selection and attribution before shipping. For WebGL failure add an accessible front/back list with identical filters. Only render on change.
+- Home, Training, Nutrition, Body, Trends and Review. Configurable widgets and local-week boundaries. Use ECharts with date zoom, comparison periods and accessible tables. Keep the UI English and render user values in bdi dir=auto. Preserve original Unicode. Store translations and aliases by BCP 47 language tag. Normalize matching keys per language, allow collisions, and never merge by matching strings alone.
+- Phase 1: private Worker API, D1, verified OIDC sessions and invite membership. Bind identity to issuer + subject server-side. Use owner-scoped composite primary and foreign keys, prepared queries and per-owner export, purge and audit. No private responses in service worker, browser shared cache, analytics or logs. Test two unrelated accounts against all reads, edits, exports and attachments. Private object storage with short-lived authorization and size limits. Keep attachments disabled until storage is active. Track quota; prevent new writes before budget limits. No secrets in client or repository.
+- Phase 2: immutable source snapshot and import staging. Preserve raw rows, original fields, formulas, source IDs, revisions, original timestamps, timezone and calendar. Import all food and activity versions, source registry, config, historical targets and change events. Then ingest meals/items, water, activity, body, sessions, exercises, sets, wearable observations. Dedupe the same workout across JSON, spreadsheet and device. Separate assistance, per-side, per-hand, added load and machine resistance. Do not sum device and session calories. Retain aggregate sheets for reconciliation and rebuild rollups from transactions. Compare counts, keys, sums, known differences and unmatched references. On replay expect zero new rows. Verify encrypted backup restore before cutover. Keep source and temporary sheets untouched pending reconciliation and explicit deletion approval.
+- Phase 3: manual forms and uploads, private draft extraction, image/record preview, corrections and explicit approval. Optional OAuth MCP tools create_draft, review_draft, approve_revision, get_receipt. Approval binds owner, payload digest and revision. Reject stale approvals. Atomic idempotent commit of records, receipt and audit, then invalidate dashboard queries. Provide JSON import and in-app confirmation if the chat client cannot write. File upload alone never confirms data. Keep original text, sources, estimates and confidence. Store day completion independently from water status and activity unknown/none/logged. Never infer completion. Use food-specific portion conversions and immutable nutrient snapshots. Keep multiple meals per type. Apply effective-dated targets for historical display only.
+- Phase 4: session/week/month maps by primary and supporting sets, PRs for comparable movements, muscle balance, transparent time-since-training estimates, coverage-aware rolling trends and weekly/monthly reports. Treat missing measurements as unknown. Include denominator and date coverage. Add sleep, steps, recovery, restricted medical history and lab records as separate modules with opt-in access. Clinical measurements and model estimates stay distinct.
+- Production exit: device testing, offline conflict and logout tests, two-user isolation, replay and restore test, storage budget, explicit cutover. No dependency on spreadsheet formulas or chat memory after migration.
