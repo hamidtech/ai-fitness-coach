@@ -498,9 +498,175 @@ async function route(req, env) {
       error: { code: -32601, message: 'Method not found' },
     })
   }
+  const admin = async () =>
+    !!(await q('SELECT 1 FROM fa_admin WHERE owner=?', owner).first())
+  const unread = async () =>
+    (
+      await q(
+        'SELECT count(*) n FROM fa_events WHERE who=? AND notify=1 AND id>coalesce((SELECT seen FROM fa_members WHERE owner=?),0)',
+        owner,
+        owner,
+      ).first()
+    ).n
+  if (path === '/api/admin') {
+    check(await admin(), 'Administrator access required', 403)
+    const counts = await q(
+      `SELECT
+      (SELECT count(*) FROM fa_sessions WHERE kind='account') accounts,
+      (SELECT count(DISTINCT who) FROM fa_events WHERE at>?) active,
+      (SELECT count(*) FROM fa_grants WHERE state='active') shares,
+      (SELECT count(*) FROM fa_grants WHERE state='pending') pending,
+      (SELECT count(*) FROM fa_log WHERE state='approved') confirmations,
+      (SELECT count(*) FROM fa_log WHERE state='draft') drafts,
+      (SELECT count(*) FROM fa_files) files,
+      (SELECT coalesce(sum(bytes),0) FROM fa_files) bytes`,
+      now - ttl,
+    ).first()
+    return json({
+      counts,
+      events: (
+        await q(
+          'SELECT event,at FROM fa_events ORDER BY id DESC LIMIT 60',
+        ).all()
+      ).results,
+    })
+  }
+  if (path === '/api/claim' && post) {
+    const { code } = await read()
+    check(typeof code === 'string' && code.length === 43)
+    const result = await q(
+      'UPDATE fa_admin SET owner=?,activation=NULL,expires=NULL WHERE slot=1 AND owner IS NULL AND activation=? AND expires>?',
+      owner,
+      await hash(code),
+      now,
+    ).run()
+    check(result.meta.changes, 'Invalid, expired or used activation code', 403)
+    return json({ admin: true })
+  }
+  if (path === '/api/community') {
+    let me = await q(
+      'SELECT code,seen FROM fa_members WHERE owner=?',
+      owner,
+    ).first()
+    if (!me) {
+      await q(
+        'INSERT OR IGNORE INTO fa_members(owner,code,joined) VALUES(?,?,?)',
+        owner,
+        random().slice(0, 20),
+        now,
+      ).run()
+      me = await q(
+        'SELECT code,seen FROM fa_members WHERE owner=?',
+        owner,
+      ).first()
+    }
+    const grants = (
+      await q(
+        "SELECT g.id,g.state,g.scope,g.owner=? AS outgoing,m.code FROM fa_grants g JOIN fa_members m ON m.owner=CASE WHEN g.owner=? THEN g.viewer ELSE g.owner END WHERE (g.owner=? OR g.viewer=?) AND g.state IN ('pending','active') ORDER BY g.updated DESC",
+        owner,
+        owner,
+        owner,
+        owner,
+      ).all()
+    ).results
+    const events = (
+      await q(
+        'SELECT id,at,event FROM fa_events WHERE who=? AND notify=1 ORDER BY id DESC LIMIT 50',
+        owner,
+      ).all()
+    ).results
+    return json({ ...me, grants, events, admin: await admin() })
+  }
+  if (path === '/api/seen' && post) {
+    const { id } = await read()
+    check(Number.isSafeInteger(id))
+    await q(
+      'UPDATE fa_members SET seen=max(seen,?) WHERE owner=? AND EXISTS (SELECT 1 FROM fa_events WHERE id=? AND who=?)',
+      id,
+      owner,
+      id,
+      owner,
+    ).run()
+    return json({ ok: true })
+  }
+  if (path === '/api/invite' && post) {
+    const { code, scope } = await read()
+    check(
+      typeof code === 'string' &&
+        code.length === 20 &&
+        Array.isArray(scope) &&
+        scope.length > 0 &&
+        scope.length <= 7 &&
+        scope.every((k) => typeof k === 'string' && Object.hasOwn(fields, k)),
+      'Check code and categories',
+    )
+    const id = crypto.randomUUID()
+    const result = await q(
+      "INSERT OR IGNORE INTO fa_grants SELECT ?,?,owner,?,'pending',? FROM fa_members WHERE code=? AND owner<>?",
+      id,
+      owner,
+      JSON.stringify([...new Set(scope)]),
+      now,
+      code,
+      owner,
+    ).run()
+    check(
+      result.meta.changes,
+      'Unknown code, own account or existing invitation',
+      409,
+    )
+    return json({ id })
+  }
+  if (path === '/api/grant' && post) {
+    const { id, action } = await read()
+    check(
+      idOK(id) && ['active', 'declined', 'revoked', 'left'].includes(action),
+    )
+    const where =
+      action === 'revoked'
+        ? "owner=? AND state IN ('pending','active')"
+        : action === 'left'
+          ? "viewer=? AND state='active'"
+          : "viewer=? AND state='pending'"
+    const result = await q(
+      'UPDATE fa_grants SET state=?,updated=? WHERE id=? AND ' + where,
+      action,
+      now,
+      id,
+      owner,
+    ).run()
+    check(result.meta.changes, 'Invitation unavailable', 403)
+    return json({ ok: true })
+  }
+  if (path === '/api/shared') {
+    const id = url.searchParams.get('id')
+    check(idOK(id))
+    const grant = await q(
+      "SELECT 1 FROM fa_grants WHERE id=? AND viewer=? AND state='active'",
+      id,
+      owner,
+    ).first()
+    check(grant, 'Access unavailable', 403)
+    const result = await q(
+      `SELECT a.payload FROM fa_log a JOIN fa_grants g ON a.owner=g.owner WHERE g.id=? AND g.viewer=? AND g.state='active' AND a.state='approved'
+      AND a.rev=(SELECT max(rev) FROM fa_log b WHERE b.owner=a.owner AND b.id=a.id AND b.state!='draft')
+      AND EXISTS (SELECT 1 FROM json_each(g.scope) WHERE value=json_extract(a.payload,'$.kind'))
+      ORDER BY json_extract(a.payload,'$.date') DESC,json_extract(a.payload,'$.time') DESC`,
+      id,
+      owner,
+    ).all()
+    return json({
+      records: result.results.map((r) =>
+        JSON.parse(r.payload, (k, v) =>
+          ['file', 'notes', 'raw', 'foodId'].includes(k) ? undefined : v,
+        ),
+      ),
+    })
+  }
   if (path === '/api/data')
     return json({
       records: await list(),
+      unread: await unread(),
       drafts: (
         await q(rows + " AND state='draft' ORDER BY updated DESC", owner).all()
       ).results.map(decode),
@@ -523,6 +689,33 @@ async function route(req, env) {
     })
   }
   check(post, 'POST required', 405)
+  if (path === '/api/import') {
+    const { items, provider } = await read()
+    check(
+      ['Google Health', 'Samsung Health'].includes(provider) &&
+        Array.isArray(items) &&
+        items.length > 0 &&
+        items.length <= 40,
+    )
+    for (const item of items) {
+      check(
+        /^health-[a-f0-9]{48}$/.test(item.id) &&
+          ['activity', 'body', 'water', 'meal'].includes(item.payload?.kind) &&
+          !item.payload.file,
+      )
+      validate(item.payload)
+    }
+    const applied = await q(
+      `INSERT OR IGNORE INTO fa_log(owner,id,rev,state,payload,source,updated)
+     SELECT ?,json_extract(value,'$.id'),1,'approved',json_extract(value,'$.payload'),?,?
+     FROM json_each(?) RETURNING id`,
+      owner,
+      provider,
+      now,
+      JSON.stringify(items),
+    ).all()
+    return json({ saved: applied.results.length })
+  }
   if (path === '/api/logout') {
     await q('DELETE FROM fa_sessions WHERE token=?', await hash(token)).run()
     return json({}, 200, cookie('', 0))

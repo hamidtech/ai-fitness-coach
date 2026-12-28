@@ -142,10 +142,12 @@ async function refresh(force = false) {
   }
   live = !!x
   demo = !live
-  let old = JSON.stringify([records, drafts])
+  let old = JSON.stringify([records, drafts, unread])
+  if (loaded && x?.unread > unread && !force) signalChange()
+  unread = x?.unread || 0
   records = x?.records || sample()
   drafts = x?.drafts || []
-  if (force || old !== JSON.stringify([records, drafts])) render()
+  if (force || old !== JSON.stringify([records, drafts, unread])) render()
 }
 const sum = (a, k) => {
   let vals = a.map((x) => x[k]).filter(Number.isFinite)
@@ -619,7 +621,9 @@ function render() {
     '</span><div class=row>' +
     (demo
       ? btn('Sign in / Create account', 'login', 'add')
-      : btn('Inbox · ' + drafts.length, 'inbox') + btn('Account', 'account')) +
+      : profileButton() +
+        btn('Inbox · ' + drafts.length, 'inbox') +
+        btn('Account', 'account')) +
     '</div></div>' +
     (!i
       ? '<div class=days>' +
@@ -1035,6 +1039,351 @@ function fresh(kind) {
     },
   })
 }
+function signalChange() {
+  notify('New FitAtlas notification')
+  if (
+    'Notification' in window &&
+    Notification.permission === 'granted' &&
+    localStorage.getItem('fitAlerts') === 'yes' &&
+    navigator.serviceWorker?.controller
+  )
+    navigator.serviceWorker.ready
+      .then((reg) =>
+        reg.showNotification('FitAtlas', {
+          body: 'New activity. Open FitAtlas to review.',
+          tag: 'fitatlas',
+          icon: '/icons/icon-192.png',
+        }),
+      )
+      .catch(() => {})
+}
+let unread = 0,
+  shared = null,
+  staging = null
+const when = (t) =>
+  new Date(t).toLocaleString('en-GB', {
+    timeZone: tz,
+    dateStyle: 'medium',
+    timeStyle: 'short',
+  })
+const groupLabel = (g) =>
+  JSON.parse(g.scope)
+    .map((k) => kinds[k])
+    .join(' · ')
+const profileButton = () =>
+  btn(
+    'Notifications' + (unread ? ' · ' + unread : ''),
+    'alerts',
+    unread ? 'add' : '',
+  )
+async function community() {
+  const x = await api('community')
+  const line = (g) =>
+    '<article class=sharebox><small>' +
+    (g.outgoing ? 'You share with' : 'From') +
+    ' · ' +
+    g.state +
+    '</small><br><code>' +
+    esc(g.code) +
+    '</code><p>' +
+    esc(groupLabel(g)) +
+    '</p>' +
+    (g.outgoing
+      ? btn('Revoke', 'revoked:' + g.id)
+      : g.state === 'pending'
+        ? btn('Accept', 'active:' + g.id, 'ok') +
+          btn('Decline', 'declined:' + g.id)
+        : btn('Open read-only', 'shared:' + g.id, 'ok') +
+          btn('Leave', 'left:' + g.id)) +
+    '</article>'
+  dialog(
+    'Sharing',
+    '<p>Give your sharing code to someone who wants to share with you. Keep your login key private.</p><div class="row sharebox"><code id=sharecode>' +
+      esc(x.code) +
+      '</code>' +
+      btn('Copy', 'copycode') +
+      '</div><h2>Share my records</h2><label>Recipient’s sharing code<input id=recipient maxlength=20 autocomplete=off></label><div class="grid scopes">' +
+      Object.entries(kinds)
+        .map(
+          ([k, v]) =>
+            '<label><input type=checkbox value="' + k + '">' + v + '</label>',
+        )
+        .join('') +
+      '</div><p>Includes past and future approved entries for selected categories. Private notes, original input, drafts and files stay hidden. The recipient must accept first.</p>' +
+      btn('Send read-only invitation', 'invite', 'ok') +
+      '<h2>Access & invitations</h2>' +
+      (x.grants.map(line).join('') ||
+        '<p>No active or pending invitations.</p>'),
+  )
+}
+async function alerts() {
+  const x = await api('community')
+  dialog(
+    'Notifications',
+    '<div class=row>' +
+      btn('Sharing', 'community') +
+      btn('Mark all read', 'seen:' + (x.events[0]?.id || 0)) +
+      '</div><p>Updates while FitAtlas is open. Times shown in Tehran.</p>' +
+      ('Notification' in window
+        ? btn(
+            localStorage.getItem('fitAlerts') === 'yes'
+              ? 'Disable browser alerts'
+              : 'Enable browser alerts',
+            'browseralerts',
+          )
+        : '') +
+      (x.events
+        .map((e) => row((e.id > x.seen ? '● ' : '') + esc(e.event), when(e.at)))
+        .join('') || '<p>No notifications yet.</p>'),
+  )
+}
+async function adminPanel() {
+  const { events, counts } = await api('admin')
+  const labels = {
+    accounts: 'Accounts',
+    active: 'Active accounts · 24h',
+    shares: 'Read-only shares',
+    pending: 'Invitations',
+    confirmations: 'Approval events',
+    drafts: 'Draft revisions',
+    files: 'Uploads',
+    bytes: 'Storage · MiB',
+  }
+  dialog(
+    'Admin · Activity',
+    '<p>System activity only. No health records, account keys or file contents.</p><div class="grid admin">' +
+      Object.entries(counts)
+        .map(([k, v]) =>
+          metric(labels[k], k === 'bytes' ? (v / 1048576).toFixed(2) : v),
+        )
+        .join('') +
+      '</div>' +
+      head('Recent events', btn('Refresh', 'admin')) +
+      events.map((e) => row(esc(e.event), when(e.at))).join(''),
+  )
+}
+function summary(p) {
+  return [
+    p.date,
+    p.time,
+    p.name || kinds[p.kind],
+    p.minutes != null ? p.minutes + ' min' : '',
+    p.kcal != null ? p.kcal + ' kcal' : '',
+    p.kg != null ? p.kg + ' kg' : '',
+    p.ml != null ? p.ml + ' ml' : '',
+    p.steps != null ? p.steps + ' steps' : '',
+  ]
+    .filter(Boolean)
+    .join(' · ')
+}
+const displayData = (p) =>
+  Object.entries(p)
+    .filter(([k]) => !['exercises', 'date', 'time', 'name'].includes(k))
+    .map(([k, v]) =>
+      row(esc(captions[k] || k), '<bdi dir=auto>' + esc(v) + '</bdi>'),
+    )
+    .join('') +
+  (p.exercises || [])
+    .map(
+      (m) =>
+        moveLine(m) +
+        '<small>' +
+        esc([m.primary, m.support].filter(Boolean).join(' · ')) +
+        '</small>',
+    )
+    .join('')
+async function viewShare(id, update = false) {
+  try {
+    const data = await api('shared?id=' + encodeURIComponent(id))
+    if (update && (!$('#reader') || shared !== id)) return
+    const day = $('#readDay')?.value || data.records[0]?.date
+    const days = [...new Set(data.records.map((p) => p.date))]
+    if (!update) {
+      dialog(
+        'Shared · Read only',
+        btn('Back to sharing', 'community') + '<div id=reader></div>',
+      )
+      shared = id
+    }
+    const container = $('#reader')
+    const renderShared = (d) => {
+      container.innerHTML = days.length
+        ? '<p>Approved entries · ' +
+          days.length +
+          ' days</p><select aria-label="Available dates" id=readDay>' +
+          days
+            .map(
+              (k) =>
+                '<option ' +
+                (k === d ? 'selected' : '') +
+                '>' +
+                esc(k) +
+                '</option>',
+            )
+            .join('') +
+          '</select>' +
+          data.records
+            .filter((p) => p.date === d)
+            .map(
+              (p) =>
+                '<article class=sharebox><bdi dir=auto>' +
+                esc(summary(p)) +
+                '</bdi>' +
+                displayData(p) +
+                '</article>',
+            )
+            .join('')
+        : '<p>No shared records.</p>'
+      if ($('#readDay'))
+        $('#readDay').onchange = (e) => renderShared(e.target.value)
+    }
+    renderShared(days.includes(day) ? day : days[0])
+  } catch (e) {
+    if ($('#reader')) {
+      shared = null
+      modal.close()
+      notify('Shared view closed · access unavailable')
+    } else throw e
+  }
+}
+function exchange() {
+  staging = null
+  dialog(
+    'Health files',
+    '<p>Choose a source. Files are read on this device. Only rows you confirm are sent to your private log.</p><select id=provider><option>Google Health</option><option>Samsung Health</option></select><h2>Import</h2><p>Google Health exercise JSON, Fitbit exercise, weight, water and food JSON, or Samsung Health exercise, weight, food and water CSV. Select files or a small ZIP (64 MiB). Dates without offsets use Tehran time.</p><input id=healthfile type=file multiple accept=".csv,.json,.zip"><br><br>' +
+      btn('Review files', 'parsehealth', 'ok') +
+      '<h2>Export</h2><p>Download approved workouts and activity summaries, weight, food and water in a Fitbit-style JSON or Samsung-style CSV archive. Set details and attachments are excluded. This is an exchange file, not a device backup.</p>' +
+      btn('Download ZIP', 'exporthealth') +
+      '<h2>Google Health · Exercise JSON</h2><p>v4 data points for timed strength workouts, walking, running and cycling. Interprets workouts as strength training and duration as active time. Review before use.</p>' +
+      btn('Export exercise JSON', 'points'),
+  )
+}
+async function prepareImport() {
+  const files = [...$('#healthfile').files],
+    provider = $('#provider').value
+  if (!files.length) throw Error('Select a file first')
+  const { parseHealth } = await import('./health.js')
+  const report = await parseHealth(files, provider)
+  if (!$('#healthfile')) return
+  const saved = new Set(records.map((r) => r.id))
+  const items = report.items.filter((x) => !saved.has(x.id))
+  const stamps = new Set(
+    records.map(({ payload: p }) =>
+      [p.date, p.time, p.kind === 'workout' ? 'activity' : p.kind].join('|'),
+    ),
+  )
+  const conflicts = items.map(({ payload: p }) =>
+    stamps.has([p.date, p.time, p.kind].join('|')),
+  )
+  staging = {
+    provider,
+    items,
+    conflicts,
+    skipped: report.skipped,
+    ignored: report.ignored,
+    duplicates: report.items.length - items.length,
+    selected: new Set(items.map((x, i) => i).filter((i) => !conflicts[i])),
+  }
+  showBatch(0)
+}
+function showBatch(page) {
+  const { provider, items, conflicts, skipped, ignored, duplicates, selected } =
+    staging
+  const start = page * 30
+  dialog(
+    'Review · ' + provider,
+    '<p>' +
+      items.length +
+      ' candidate rows · ' +
+      duplicates +
+      ' already imported · ' +
+      skipped +
+      ' skipped rows · ' +
+      ignored +
+      ' unmatched files. Check dates, units and overlaps. Entries matching an existing time and category start unchecked.</p><div class=row>' +
+      btn('Change files', 'exchange') +
+      btn('Clear selection', 'clearbatch:' + page) +
+      '</div>' +
+      items
+        .slice(start, start + 30)
+        .map(
+          ({ payload: p }, j) =>
+            '<section class=sharebox><label class=pick><input type=checkbox class=choose value="' +
+            (start + j) +
+            '" ' +
+            (selected.has(start + j) ? 'checked' : '') +
+            '><bdi dir=auto>' +
+            esc(summary(p)) +
+            '</bdi></label>' +
+            (conflicts[start + j] ? '<small>Possible overlap</small>' : '') +
+            '<details><summary>Details</summary>' +
+            displayData(p) +
+            '</details></section>',
+        )
+        .join('') +
+      '<div class=row>' +
+      (page ? btn('Previous', 'page:' + (page - 1)) : '') +
+      (start + 30 < items.length ? btn('Next', 'page:' + (page + 1)) : '') +
+      (items.length
+        ? btn('Confirm import · ' + selected.size, 'importhealth', 'ok')
+        : '') +
+      '</div>',
+  )
+  modal.querySelectorAll('.choose').forEach(
+    (c) =>
+      (c.onchange = () => {
+        if (c.checked) selected.add(+c.value)
+        else selected.delete(+c.value)
+        modal.querySelector('[data-act=importhealth]').textContent =
+          'Confirm import · ' + selected.size
+      }),
+  )
+}
+async function importRows() {
+  const { items, provider, selected } = staging
+  const rows = [...selected].map((i) => items[i])
+  if (!rows.length) throw Error('Select records first')
+  if (!confirm('Save ' + rows.length + ' reviewed records to your account?'))
+    return
+  let saved = 0
+  try {
+    for (let i = 0; i < rows.length; i += 40) {
+      const response = await api('import', {
+        provider,
+        items: rows.slice(i, i + 40),
+      })
+      saved += response.saved
+    }
+    date = rows
+      .map((r) => r.payload.date)
+      .sort()
+      .at(-1)
+    modal.close()
+    notify(
+      'Imported ' + saved + ' · ' + (rows.length - saved) + ' already saved',
+    )
+  } catch (e) {
+    throw Error(saved + ' saved. Review remaining rows and retry. ' + e.message)
+  } finally {
+    await refresh(true)
+  }
+}
+async function downloadHealth() {
+  const provider = $('#provider').value
+  const { healthExport } = await import('./health.js')
+  const link = document.createElement('a')
+  link.href = URL.createObjectURL(
+    healthExport(
+      records.map((r) => r.payload),
+      provider,
+    ),
+  )
+  link.download =
+    'FitAtlas-' + provider.replace(' ', '-') + '-' + today + '.zip'
+  link.click()
+  setTimeout(() => URL.revokeObjectURL(link.href), 60000)
+}
+
 async function action(b) {
   const [a, n] = b.dataset.act.split(':')
   if (routes.includes(a)) {
@@ -1099,10 +1448,117 @@ async function action(b) {
     case 'cancel':
       location.href = '/'
       break
-    case 'account':
+    case 'browseralerts': {
+      if (localStorage.getItem('fitAlerts') === 'yes')
+        localStorage.removeItem('fitAlerts')
+      else if (
+        (await Notification.requestPermission()) === 'granted' &&
+        navigator.serviceWorker?.controller
+      )
+        localStorage.setItem('fitAlerts', 'yes')
+      else
+        throw Error(
+          'Install or reload the app and allow browser notifications.',
+        )
+      return alerts()
+    }
+    case 'community':
+      return community()
+    case 'alerts':
+      return alerts()
+    case 'seen':
+      if (+n) await api('seen', { id: +n })
+      await refresh(true)
+      return alerts()
+    case 'admin':
+      return adminPanel()
+    case 'activate':
+      return dialog(
+        'Activate administrator',
+        '<p>Enter your one-time setup code. This grants system monitoring to the current account.</p><input id=activation type=password autocomplete=off><br><br>' +
+          btn('Activate', 'claim', 'ok'),
+      )
+    case 'claim':
+      await api('claim', { code: $('#activation').value.trim() })
+      return adminPanel()
+    case 'copycode':
+      await navigator.clipboard.writeText($('#sharecode').textContent)
+      b.textContent = 'Copied'
+      break
+    case 'invite': {
+      const code = $('#recipient').value.trim(),
+        scope = [...modal.querySelectorAll('.scopes input:checked')].map(
+          (x) => x.value,
+        )
+      if (!scope.length || code.length !== 20)
+        throw Error('Select categories and enter a 20-character sharing code.')
+      if (
+        !confirm(
+          'Share ' +
+            scope.map((k) => kinds[k]).join(', ') +
+            ' with ' +
+            code +
+            ' after acceptance?',
+        )
+      )
+        break
+      await api('invite', { code, scope })
+      await refresh(true)
+      return community()
+    }
+    case 'active':
+    case 'declined':
+    case 'revoked':
+    case 'left':
+      await api('grant', { action: a, id: n })
+      await refresh(true)
+      return community()
+    case 'shared':
+      return viewShare(n)
+    case 'points': {
+      const { exercisePoints } = await import('./health.js')
+      const result = exercisePoints(records.map((r) => r.payload))
+      const n = result.dataPoints.length
+      if (!n) throw Error('No eligible timed exercise records')
+      if (
+        !confirm('Export ' + n + ' exercise points? Other entries are omitted.')
+      )
+        return
+      const link = document.createElement('a')
+      link.href = URL.createObjectURL(
+        new Blob([JSON.stringify(result, null, 2)], {
+          type: 'application/json',
+        }),
+      )
+      link.download = 'Google-Health-exercise.json'
+      link.click()
+      setTimeout(() => URL.revokeObjectURL(link.href), 60000)
+      return
+    }
+    case 'exchange':
+      return exchange()
+    case 'exporthealth':
+      return downloadHealth()
+    case 'parsehealth':
+      return prepareImport()
+    case 'page':
+      return showBatch(+n)
+    case 'clearbatch':
+      staging.selected.clear()
+      return showBatch(+n)
+    case 'importhealth':
+      return importRows()
+    case 'account': {
+      const member = await api('community')
       dialog(
         'Account',
         '<p>Private workspace · Asia/Tehran</p>' +
+          btn('Sharing', 'community', 'ok') +
+          btn('Health files', 'exchange') +
+          profileButton() +
+          (member.admin
+            ? btn('Admin · Activity', 'admin')
+            : btn('Activate admin', 'activate')) +
           btn('Set targets', 'new:goals') +
           btn('Export JSON', 'export') +
           btn('Connect ChatGPT', 'connect') +
@@ -1110,6 +1566,7 @@ async function action(b) {
           btn('Sign out', 'logout'),
       )
       break
+    }
     case 'revoke':
       await api('revoke', {})
       b.textContent = 'Access revoked'
@@ -1127,6 +1584,7 @@ async function action(b) {
     }
     case 'logout':
       await api('logout', {})
+      localStorage.removeItem('fitAlerts')
       location.replace('/')
       break
     case 'credits':
@@ -1224,6 +1682,8 @@ window.onhashchange = () => {
   scrollTo(0, 0)
 }
 modal.onclose = () => {
+  shared = null
+  staging = null
   if ($('#copy')) URL.revokeObjectURL($('#copy').href)
   modal.replaceChildren()
   current = null
@@ -1237,9 +1697,11 @@ refresh(true)
     app.textContent = 'Cannot load FitAtlas. Check your connection and reload.'
   })
 setInterval(() => {
+  if (shared && $('#reader')) viewShare(shared, true).catch(fail)
   if (loaded && live && !document.hidden && !modal.open) refresh().catch(fail)
 }, 30000)
 window.onfocus = () => {
+  if (shared && $('#reader')) viewShare(shared, true).catch(fail)
   if (loaded && live && !modal.open) refresh().catch(fail)
 }
 if ('serviceWorker' in navigator && import.meta.env.PROD)

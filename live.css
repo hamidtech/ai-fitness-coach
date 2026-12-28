@@ -978,3 +978,39 @@ dialog pre {
     font-size: clamp(13px, 4vw, 22px);
   }
 }
+.sharebox,
+.admin > div {
+  margin: 12px 0;
+  padding: 15px;
+  border: 1px solid #45627b;
+  border-radius: 14px;
+  background: #0d1c2a;
+  overflow-wrap: anywhere;
+}
+.admin .metric {
+  font-size: 26px;
+  font-weight: 600;
+  color: #c6fa4a;
+  margin-top: 6px;
+}
+dialog .scopes label,
+dialog .pick {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 40px;
+}
+dialog input[type='checkbox'] {
+  width: 19px;
+  height: 19px;
+  accent-color: #c6fa4a;
+  flex-shrink: 0;
+}
+dialog summary {
+  cursor: pointer;
+  color: #66e3f2;
+  padding-top: 8px;
+}
+dialog button {
+  margin: 3px;
+}

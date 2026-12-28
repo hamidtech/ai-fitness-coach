@@ -1,5 +1,7 @@
 # FitAtlas
 
+[Sharing, admin and health file exchange](docs/sharing.md)
+
 [Open FitAtlas](https://fitatlas.hamid1375jamali.workers.dev) · [MCP setup](docs/chat-instructions.md) · [Brand book](docs/brand/README.md) · [Handoff](docs/README.md) · [Roadmap](ROADMAP.md)
 
 A private-by-account training, food, hydration and body log. The public landing page is an interactive sample. Create a workspace by generating an access key in the browser. Save it in a password manager before continuing. There is no email recovery. Never paste a key in chat or a repository.

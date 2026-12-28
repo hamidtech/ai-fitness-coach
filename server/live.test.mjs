@@ -119,3 +119,76 @@ await call('/mcp', { headers, status: 401 })
 console.log(
   'PASS: isolation, replay, OAuth, draft visibility, revision conflict, confirmation, revocation',
 )
+const send = (endpoint, cookie, data, status = 200) =>
+  call('/api/' + endpoint, { cookie, data, status }).then((r) => r.json())
+const community = (key) => send('community', key)
+const self = await community(cookie),
+  recipient = await community(other)
+assert.notEqual(self.code, recipient.code)
+await send('admin', cookie, undefined, 403)
+const setup = crypto.randomUUID() + '1234567'
+const digest = Buffer.from(
+  await crypto.subtle.digest('SHA-256', new TextEncoder().encode(setup)),
+).toString('base64url')
+sql
+  .prepare('INSERT INTO fa_admin VALUES(1,null,?,?)')
+  .run(digest, Date.now() + 60000)
+await send('claim', cookie, { code: setup })
+await send('claim', other, { code: setup }, 403)
+await send('admin', other, undefined, 403)
+const adm = await send('admin', cookie)
+assert.equal(adm.counts.accounts, 2)
+assert.ok(!JSON.stringify(adm).includes('عدسی'))
+const invite = await send('invite', cookie, {
+  code: recipient.code,
+  scope: ['meal'],
+})
+const view = 'shared?id=' + invite.id
+assert.equal(
+  (await community(other)).events[0].event,
+  'New read-only invitation',
+)
+await send(view, other, undefined, 403)
+await send('grant', cookie, { id: invite.id, action: 'active' }, 403)
+await send('grant', other, { id: invite.id, action: 'active' })
+await send('confirm', cookie, {
+  id: crypto.randomUUID(),
+  revision: 0,
+  payload: { date: '2026-12-01', kind: 'water', ml: 125 },
+})
+await send('confirm', cookie, {
+  id: crypto.randomUUID(),
+  revision: 0,
+  payload: {
+    date: '2026-12-01',
+    kind: 'meal',
+    name: 'Test',
+    raw: 'private',
+    notes: 'private',
+  },
+})
+const shared = await send(view, other)
+assert.equal(shared.records.length, 2)
+assert.ok(!JSON.stringify(shared).includes('private'))
+assert.equal((await get(other)).records.length, 0)
+await send('grant', cookie, { id: invite.id, action: 'revoked' })
+await send(view, other, undefined, 403)
+const batch = {
+  provider: 'Samsung Health',
+  items: [
+    {
+      id: 'health-' + 'a'.repeat(48),
+      payload: {
+        kind: 'activity',
+        name: 'Test',
+        date: '2026-12-01',
+        steps: 455,
+      },
+    },
+  ],
+}
+assert.equal((await send('import', cookie, batch)).saved, 1)
+assert.equal((await send('import', cookie, batch)).saved, 0)
+console.log(
+  'PASS: admin claim, metadata isolation, share acceptance, filtering, revoke, notifications, import replay',
+)
