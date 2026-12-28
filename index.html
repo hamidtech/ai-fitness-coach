@@ -1,11 +1,14 @@
-<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name=theme-color content="#071525"><title>FitAtlas • Design study</title><link rel=stylesheet href="/style.css"><link rel=manifest href="/manifest.webmanifest">
-<header><strong><i>◈</i> FitAtlas</strong><span>Design study &nbsp; / &nbsp; Sample data</span></header>
-<main><section><small>TRAINING &nbsp; / &nbsp; INTERACTIVE ATLAS</small><h1>Muscle map</h1>
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name=theme-color content="#071525"><title>FitAtlas • Training</title><link rel=stylesheet href="/style.css"><link rel=manifest href="/manifest.webmanifest">
+<header><strong>Fit<span>Atlas</span></strong><nav><button id=training class=on>Training</button><button id=nutrition>Nutrition</button><button id=files>Files</button></nav><small>Sample data</small></header>
+<main><section><div class=top><h1>Muscle map</h1><select id=sex aria-label="Demo body"><option value=male>Male</option><option value=female>Female</option></select></div>
 <div id=modes><button class=on>Upper body</button><button>Lower body</button></div>
-<div id=stage><div id=status>Loading anatomy…</div></div>
-<div id=controls><button id=front>Front</button><button id=back>Back</button><button id=layer>Skeleton</button></div>
+<div id=stage><div id=status role=status>Loading anatomy…</div></div>
+<div id=controls><button id=front>Front</button><button id=back>Back</button><button id=layer aria-pressed=false>Joints</button><button id=plus aria-label="Zoom in">+</button><button id=minus aria-label="Zoom out">−</button></div>
 <p class=legend><b>●</b> Primary　<em>●</em> Supporting　<span>●</span> Other</p>
-</section><aside><article><small>SELECTED REGION</small><h2 id=region>Deltoid</h2><p id=detail></p><p>Drag to rotate, pinch to zoom or tap a muscle. Colors reflect exercise selection.</p></article>
-<article><small>TRAINING VOLUME</small><h2>Weekly sets</h2><div id=bars></div></article>
-<article><small>NUTRITION &nbsp; / &nbsp; FOOD LIBRARY</small><h2>Find a food</h2><input dir=auto placeholder="Search in any language" aria-label="Food search"><div id=food></div></article></aside></main>
-<footer id=credit></footer><script type=module src="/main.js"></script></html>
+</section><aside><article><small>Selected region</small><h2 id=region aria-live=polite>Deltoid</h2><select id=regions aria-label="Choose a region"></select><p id=detail></p><p>Drag to rotate, pinch to zoom or tap a region. Colors reflect the sample workout.</p></article>
+<article><small>Training volume</small><h2>Weekly sets</h2><div id=bars></div></article>
+<article><small>Compare layouts</small><div id=layouts><button class=on>Atlas</button><button>Metrics</button><button>Focus</button></div></article></aside></main>
+<dialog id=foods><form method=dialog><button>Close</button></form><h2>Food library</h2><input dir=auto placeholder="Search in any language" aria-label="Food search"><div id=food></div></dialog>
+<dialog id=upload><form method=dialog><button>Close</button></form><h2>Prepare a file</h2><p>Local preview only. Photos become WebP. The optional PDF scan copy flattens text, links, forms and signatures. Keep your original.</p><input id=file type=file accept="image/*,application/pdf"><p id=result role=status></p><a id=save hidden>Download copy</a></dialog>
+<footer><button id=credits>Licenses & credits</button> <span>FitAtlas preview</span></footer>
+<dialog id=licenses><form method=dialog><button>Close</button></form><h2>Licenses & credits</h2><p id=credit></p><a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a><p>Interface guidance by Damir Sokolovsky (Unslop) and UI Skills. No OpenGym code included.</p><a href="/notices.txt" target=_blank>Full license texts and attributions</a></dialog><script type=module src="/main.js"></script></html>
