@@ -1,4 +1,10 @@
 # FitAtlas
+
+[Approved design preview](https://fitatlas-designs.hamid1375jamali.workers.dev/#overview) · [Product and engineering handoff](docs/README.md) · [Brand book](docs/brand/README.md) · [Roadmap](ROADMAP.md)
+
+The design baseline approved on 2026-12-28 combines 10 / 04 / 06 / 07. The root Vite app is the earlier technical prototype. To review the selected direction, open [the separate gallery snapshot](design/baseline/index.html) in a browser with the hash `#overview`. No personal records are included. Production rollout is pending.
+
+## Technical prototype
 English-first PWA design study. Android is retired and preserved on archive/android-2026-12-28. Only synthetic examples belong in this public project.
 
 Run Node 24, npm ci, npm run build, npm run preview. The prebuild step generates both sport models and license notices. No external model hosting required. Model sources and changes are documented in ATTRIBUTION.md and public/notices.txt at build time. The three layout studies share a sample dataset. Joints are approximate catalog landmarks. Combined upper arm mesh does not distinguish biceps and triceps. Body presets are generic, with no photo reconstruction.

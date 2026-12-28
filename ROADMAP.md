@@ -1,3 +1,16 @@
+# Delivery order
+
+- [x] Preserve native archive and switch the default branch to web.
+- [x] Establish the approved four-section reference in design/baseline.
+- [x] Prototype sports-only GLBs, multilingual lookup, local file processing and MCP staging.
+- [ ] Select a logo and complete vector, icon and accessibility specifications.
+- [ ] Port the selected four screens to production components and replace sample state.
+- [ ] Implement identity, private storage, domain tables, backup and restore.
+- [ ] Rehearse private migration and reconcile records.
+- [ ] Enable authenticated chat review, manual entry, amendments and receipts.
+- [ ] Verify PWA installation, offline recovery, reports and privacy gates.
+- [ ] Explore consent-based avatar personalization.
+
 ## Design decisions
 - Android retired. Reuse the archive's stable exercise IDs, versioned catalog contract, source attribution and last-good-version validation. Do not repackage noncommercial media for commercial use. Map legacy movement IDs to canonical IDs with provenance and confidence.
 - Three.js GLTFLoader + Meshopt + OrbitControls + Raycaster. Prototype uses [Open Anatomy](https://github.com/MervinR07/open-anatomy-3d) with [credits](ATTRIBUTION.md). Combined upper-arm meshes cannot isolate biceps from triceps. Evaluate [Z-Anatomy](https://github.com/Z-Anatomy/Models-of-human-anatomy) as a separate licensed asset pipeline. Require per-muscle IDs, verified left/right selection and attribution before shipping. For WebGL failure add an accessible front/back list with identical filters. Only render on change.
