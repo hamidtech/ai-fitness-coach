@@ -1014,3 +1014,312 @@ dialog summary {
 dialog button {
   margin: 3px;
 }
+body {
+  background: #091f30;
+}
+.home,
+.gate {
+  color: #ecfaff;
+  background: #091f30;
+  min-height: 100dvh;
+  font:
+    16px/1.55 Arial,
+    sans-serif;
+}
+.home {
+  padding: 0 max(5vw, (100vw - 1250px)/2);
+}
+.home nav {
+  padding: 24px 0;
+  border-bottom: 1px solid #295062;
+}
+.homebrand {
+  padding: 0;
+  display: block;
+}
+.homebrand img {
+  width: 150px;
+  display: block;
+}
+.cta,
+.gate button.cta,
+dialog .cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 46px;
+  padding: 12px 21px;
+  background: #76e9ec;
+  border-radius: 40px;
+  font-weight: 700;
+  color: #082034;
+  font-size: 15px;
+  border: 0;
+}
+.home .intro {
+  display: grid;
+  grid-template-columns: 1fr 1.1fr;
+  gap: 5%;
+  align-items: center;
+  padding: clamp(60px, 8vw, 126px) 0;
+}
+.home small,
+.gate small {
+  color: #90d9e5;
+  font-size: 13px;
+  letter-spacing: 0.06em;
+  line-height: 1.6;
+}
+.home h1 {
+  font: 700 clamp(46px, 5.6vw, 84px)/1.04 Arial;
+  letter-spacing: -0.063em;
+  margin: 24px 0;
+}
+.home em {
+  color: #88e9ed;
+  font-style: normal;
+}
+.home p,
+.gate p {
+  font-size: 17px;
+  line-height: 1.6;
+  color: #c7dce8;
+  opacity: 1;
+  max-width: 54ch;
+}
+.links {
+  margin-top: 30px;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.stageShot img,
+.shots img {
+  width: 100%;
+  display: block;
+  border: 1px solid #346176;
+  border-radius: 20px;
+}
+.stageShot {
+  box-shadow: 0 28px 60px #03132288;
+  border-radius: 20px;
+}
+.home h2 {
+  font-size: clamp(32px, 4vw, 56px);
+  letter-spacing: -0.05em;
+  margin-bottom: 32px;
+}
+.tour,
+.boundary {
+  padding: 60px 0;
+  border-top: 1px solid #2a4c5d;
+}
+.shots {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 42px 28px;
+}
+.shots h3 {
+  font-size: 26px;
+  letter-spacing: -1px;
+  margin: 10px 0;
+}
+.shots a {
+  display: block;
+  padding: 0;
+  margin-top: auto;
+}
+.shots article {
+  display: flex;
+  flex-direction: column;
+}
+.shots p {
+  margin: 0 0 20px;
+}
+.home footer,
+.signature {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 14px;
+  color: inherit;
+}
+.signature {
+  padding: 14px 0;
+  justify-content: center;
+  white-space: nowrap;
+}
+.home footer {
+  margin: 0;
+  padding: 16px 0;
+  border-top: 1px solid #285065;
+}
+.boundary .cta {
+  margin-top: 16px;
+}
+.gate {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 32px 15px;
+  gap: 28px;
+}
+.gate section {
+  width: min(100%, 470px);
+  background: #113249;
+  border-radius: 26px;
+  padding: clamp(20px, 4vw, 38px);
+}
+.gate h1 {
+  font-size: 34px;
+  margin-bottom: 16px;
+}
+.gate .cta,
+.gate .secondary {
+  display: flex;
+  width: 100%;
+  justify-content: center;
+  margin: 16px 0;
+}
+.gate .secondary {
+  border: 1px solid #45697a;
+  border-radius: 24px;
+}
+.gate label,
+.gateform label {
+  display: grid;
+  gap: 5px;
+  margin: 14px 0;
+}
+.gate summary {
+  cursor: pointer;
+  color: #94e6ed;
+}
+.gate details {
+  margin: 16px 0;
+}
+#gateError {
+  color: #ffc7a3;
+}
+.healthfields,
+.gateform {
+  grid-template-columns: 1fr;
+}
+.flow {
+  background: #304d61;
+  height: 6px;
+  margin: 18px 0 10px;
+  border-radius: 8px;
+}
+.flow i {
+  display: block;
+  background: #75e7f0;
+  height: 100%;
+  border-radius: 8px;
+}
+.setting {
+  border-top: 1px solid #3e586b;
+  margin: 20px 0;
+  padding-top: 15px;
+}
+.setting h3,
+.setting small {
+  display: block;
+  margin: 6px 0 12px;
+}
+dialog {
+  border-radius: 24px;
+  background: #102c40;
+}
+dialog button {
+  border-radius: 20px;
+}
+dialog button.ok {
+  background: #76e9ec;
+}
+.fusion .panel,
+.fusion .rings button,
+.fusion .days {
+  border-radius: 26px;
+}
+.fusion .days button {
+  border-radius: 20px;
+}
+.fusion .hero strong {
+  font-size: clamp(70px, 8vw, 96px);
+  letter-spacing: -0.065em;
+}
+.fusion .ledger.active {
+  background: color-mix(in srgb, var(--ac) 15%, transparent);
+  color: var(--ac);
+  border-radius: 14px;
+}
+.fusion.daylight input,
+.fusion.daylight select {
+  background: white;
+  color: #102f43;
+}
+.fusion.daylight .pill {
+  color: #214257;
+}
+.fusion.daylight .dial {
+  filter: saturate(1.2);
+}
+.fusion.daylight nav .active {
+  color: var(--ac);
+}
+.fusion.daylight .legend b {
+  color: #ae3723;
+}
+.fusion.daylight .legend i {
+  color: #84530d;
+}
+@media (max-width: 800px) {
+  .home .intro,
+  .shots {
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+  .home .intro {
+    padding: 48px 0;
+  }
+  .home nav {
+    padding: 16px 0;
+  }
+  .home .homebrand img {
+    width: 120px;
+  }
+  .home .cta {
+    padding: 10px 15px;
+  }
+  .home .links a {
+    font-size: 14px;
+  }
+  .home p {
+    font-size: 16px;
+  }
+  .tour,
+  .boundary {
+    padding: 36px 0;
+  }
+  .home h1 {
+    font-size: clamp(42px, 10vw, 68px);
+  }
+}
+html:has(.daylight) dialog {
+  color-scheme: dark;
+}
+#app .fusion .topline .row {
+  flex-wrap: wrap;
+}
+@media (max-width: 540px) {
+  #app .fusion .topline .row {
+    gap: 5px;
+  }
+  #app .fusion .topline button {
+    font-size: 12px;
+    padding: 6px 9px;
+  }
+}

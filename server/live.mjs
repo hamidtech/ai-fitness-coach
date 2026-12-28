@@ -23,13 +23,15 @@ const fields = {
     'name minutes kcal avgHR maxHR cardioLoad zoneMinutes light moderate vigorous peak exercises device end',
   meal: 'name mealType portion grams kcal protein carbs fat fiber sugar sodium brand estimated foodId version',
   water: 'ml',
-  body: 'kg bmi fatPercent muscleKg waterPercent visceral bmr boneKg proteinPercent age score device',
+  profile:
+    'displayName birthYear sex heightCm kg activityLevel sport aim conditions injuries medications allergies diet restrictions',
+  body: 'heightCm kg bmi fatPercent muscleKg waterPercent visceral bmr boneKg proteinPercent age score device',
   goals: 'sets kcal ml protein fiber kg',
   day: 'status',
   activity: 'name minutes steps km kcal device avgHR maxHR',
 }
 const numeric =
-  'minutes kcal avgHR maxHR cardioLoad zoneMinutes light moderate vigorous peak grams protein carbs fat fiber sugar sodium ml kg bmi fatPercent muscleKg waterPercent visceral bmr boneKg proteinPercent age score sets steps km reps load perSideKg'.split(
+  'heightCm birthYear minutes kcal avgHR maxHR cardioLoad zoneMinutes light moderate vigorous peak grams protein carbs fat fiber sugar sodium ml kg bmi fatPercent muscleKg waterPercent visceral bmr boneKg proteinPercent age score sets steps km reps load perSideKg'.split(
     ' ',
   )
 const shape = (names) =>
@@ -115,7 +117,11 @@ function validate(p) {
     check(p.name?.trim(), 'Name required')
   if (p.kind === 'workout') check(p.exercises?.length, 'Add exercises first')
   if (p.kind === 'water') check(p.ml > 0, 'Enter ml')
-  if (p.kind === 'body') check(p.kg > 0, 'Enter weight')
+  if (p.kind === 'body')
+    check(p.kg > 0 || p.heightCm > 0, 'Enter height or weight')
+  if (p.heightCm != null)
+    check(p.heightCm > 0 && p.heightCm < 300, 'Check height in cm')
+  if (p.kg != null) check(p.kg > 0 && p.kg < 1000, 'Check weight in kg')
   if (p.kind === 'goals')
     check(
       fields.goals.split(' ').some((k) => p[k] > 0),
@@ -133,6 +139,60 @@ const rows =
   'SELECT id,rev,state,payload,source,updated FROM fa_log a WHERE owner=? AND rev=(SELECT MAX(rev) FROM fa_log b WHERE b.owner=a.owner AND b.id=a.id)'
 const decode = (r) => ({ ...r, payload: JSON.parse(r.payload) })
 const tools = [
+  ...[
+    [
+      'read_profile',
+      'Read latest private profile only if enabled in Settings. Never infer diagnoses.',
+      {},
+      [],
+    ],
+    ['read_goals', 'Read latest approved goals', {}, []],
+    ['list_drafts', 'List up to 50 pending revisions', {}, []],
+    [
+      'read_range',
+      'Read up to 40 approved entries per page for at most 31 days. Use YYYY-MM-DD.',
+      {
+        start: { type: 'string' },
+        end: { type: 'string' },
+        kind: { enum: Object.keys(fields) },
+        offset: { type: 'integer', minimum: 0 },
+      },
+      ['start', 'end'],
+    ],
+    [
+      'search_food_history',
+      'Search logged food names in their original language',
+      { query: { type: 'string' } },
+      ['query'],
+    ],
+    [
+      'stage_measurement',
+      'Stage a height in cm and/or weight in kg after permission. New UUID and revision 0 or existing ID and current revision. Requires confirmation in FitAtlas.',
+      {
+        id: { type: 'string' },
+        revision: { type: 'integer' },
+        ...shape(
+          'date time heightCm kg bmi fatPercent muscleKg waterPercent device notes',
+        ),
+      },
+      ['id', 'revision', 'date'],
+    ],
+  ].map(([name, description, properties, required]) => ({
+    name,
+    description,
+    inputSchema: {
+      type: 'object',
+      properties,
+      required,
+      additionalProperties: false,
+    },
+    annotations: {
+      readOnlyHint: name !== 'stage_measurement',
+      destructiveHint: false,
+      openWorldHint: false,
+    },
+  })),
+
   {
     name: 'save_draft',
     description:
@@ -176,18 +236,12 @@ const tools = [
     annotations: { readOnlyHint: true, openWorldHint: false },
   },
 ]
-export default {
-  async fetch(req, env) {
-    try {
-      return await route(req, env)
-    } catch (e) {
-      return e instanceof Response ? e : json({ error: 'Request failed' }, 500)
-    }
-  },
-}
-async function route(req, env) {
+export async function route(req, env, identity) {
   const url = new URL(req.url),
-    { origin, pathname: path } = url,
+    { origin } = url,
+    path = url.pathname.startsWith('/app/api/')
+      ? url.pathname.slice(4)
+      : url.pathname,
     resource = origin + '/mcp',
     post = req.method === 'POST',
     db = env.DB
@@ -311,9 +365,19 @@ async function route(req, env) {
   const mcp = path === '/mcp'
   if (!path.startsWith('/api/') && !mcp) {
     const res = await env.ASSETS.fetch(
-      path === '/authorize' ? new Request(origin + '/') : req,
+      [
+        '/app',
+        '/app/',
+        '/app/authorize',
+        '/guest',
+        '/guest/',
+        '/login',
+      ].includes(path)
+        ? new Request(origin + '/')
+        : req,
     )
     const h = new Headers(res.headers)
+    h.set('Cache-Control', 'no-store')
     h.set('X-Robots-Tag', 'noindex')
     h.set('Referrer-Policy', 'no-referrer')
     h.set('X-Content-Type-Options', 'nosniff')
@@ -343,40 +407,120 @@ async function route(req, env) {
       '; HttpOnly; Secure; Path=/; SameSite=Lax; Max-Age=' +
       life,
   })
-  if (path === '/api/login' && post) {
-    const { key, create } = await read()
-    check(
-      typeof key === 'string' && /^[A-Za-z0-9_-]{43}$/.test(key),
-      'Check your key',
-    )
-    const owner = await hash('fit:' + key)
-    if (create)
-      await q(
-        "INSERT OR IGNORE INTO fa_sessions VALUES(?,?,'account',?,?)",
-        owner,
-        owner,
-        8640000000000000,
-        '{}',
-      ).run()
-    check(
-      await q(
-        "SELECT 1 FROM fa_sessions WHERE token=? AND kind='account'",
-        owner,
-      ).first(),
-      'Unknown key',
-      401,
-    )
-    return json(
-      { ok: true },
-      200,
-      cookie(await save(owner, 'browser', 30 * ttl), 2592000),
-    )
+  let member = null
+  if (!mcp) {
+    check(identity?.sub && identity.email, 'Verified identity required', 401)
+    member = await q(
+      'SELECT * FROM fa_identity WHERE subject=?',
+      identity.sub,
+    ).first()
+    if (path === '/api/identity')
+      return json({
+        email: identity.email,
+        registered: !!member,
+        salt: member?.salt,
+      })
+    if (path === '/api/login' && post) {
+      const { username, proof, salt, legacy, create } = await read()
+      check(
+        typeof username === 'string' &&
+          /^[\p{L}\p{N}_-]{3,40}$/u.test(username),
+        'Use 3–40 letters, numbers, underscores or hyphens',
+      )
+      check(
+        typeof proof === 'string' && /^[\w-]{43}$/.test(proof),
+        'Password required',
+      )
+      if (create) {
+        check(
+          !member && typeof salt === 'string' && /^[\w-]{43}$/.test(salt),
+          'Account already registered or invalid salt',
+          409,
+        )
+        let uid = random()
+        if (legacy) {
+          check(
+            typeof legacy === 'string' && /^[\w-]{43}$/.test(legacy),
+            'Invalid previous key',
+          )
+          uid = await hash('fit:' + legacy)
+          check(
+            await q(
+              "SELECT 1 FROM fa_sessions WHERE kind='account' AND token=?",
+              uid,
+            ).first(),
+            'Previous access key not found',
+          )
+        }
+        const r = await q(
+          'INSERT OR IGNORE INTO fa_identity(subject,owner,username,salt,verifier,created) VALUES(?,?,?,?,?,?)',
+          identity.sub,
+          uid,
+          username,
+          salt,
+          await hash(salt + proof),
+          now,
+        ).run()
+        check(
+          r.meta.changes,
+          'Username or previous account already linked',
+          409,
+        )
+        await q(
+          "INSERT OR IGNORE INTO fa_sessions VALUES(?,?,'account',?,?)",
+          uid,
+          uid,
+          8640000000000000,
+          '{}',
+        ).run()
+        member = { owner: uid }
+      } else {
+        check(member, 'Create your account first', 401)
+        check(
+          member.next_try <= now,
+          'Too many attempts. Try again later.',
+          429,
+        )
+        if (
+          username.toLowerCase() !== member.username.toLowerCase() ||
+          (await hash(member.salt + proof)) !== member.verifier
+        ) {
+          await q(
+            'UPDATE fa_identity SET failures=failures+1,next_try=? WHERE subject=?',
+            now + Math.min(300000, 1000 * 2 ** Math.min(9, member.failures)),
+            identity.sub,
+          ).run()
+          throw json({ error: 'Check your username and password' }, 401)
+        }
+        await q(
+          'UPDATE fa_identity SET failures=0,next_try=0 WHERE subject=?',
+          identity.sub,
+        ).run()
+      }
+      return json(
+        { ok: true },
+        200,
+        cookie(
+          await save(member.owner, 'access-browser', ttl, {
+            sub: identity.sub,
+          }),
+          86400,
+        ),
+      )
+    }
   }
   const token = mcp
     ? req.headers.get('authorization')?.match(/^Bearer (.+)$/i)?.[1]
     : req.headers.get('cookie')?.match(/(?:^|; )__Host-fit=([^;]+)/)?.[1]
-  const auth = await lookup(token, mcp ? 'access' : 'browser')
-  if (!auth || (mcp && JSON.parse(auth.data).resource !== resource))
+  const auth = await lookup(token, mcp ? 'access' : 'access-browser')
+  if (
+    !auth ||
+    (!mcp &&
+      (!member ||
+        auth.owner !== member.owner ||
+        JSON.parse(auth.data).sub !== identity.sub)) ||
+    (mcp && JSON.parse(auth.data).resource !== resource)
+  )
     return json(
       { error: 'Sign in required' },
       401,
@@ -392,10 +536,20 @@ async function route(req, env) {
         : {},
     )
   const owner = auth.owner
+  const privateAllowed =
+    !mcp ||
+    !!(
+      await q(
+        'SELECT profile_mcp FROM fa_identity WHERE owner=?',
+        owner,
+      ).first()
+    )?.profile_mcp
+  const allowed = (r) => privateAllowed || r.payload.kind !== 'profile'
   const latest = async (id) => {
     check(idOK(id))
     const r = await q(rows + ' AND id=?', owner, id).first()
     check(r, 'Record not found', 404)
+    check(allowed(decode(r)), 'Profile access is off', 403)
     return decode(r)
   }
   const list = async (date) => {
@@ -407,11 +561,13 @@ async function route(req, env) {
       owner,
       ...(date ? [date] : []),
     ).all()
-    return r.results.map(decode)
+    return r.results.map(decode).filter(allowed)
   }
   async function write({ id, revision, payload }, state) {
     check(idOK(id) && Number.isInteger(revision) && revision >= 0)
     validate(payload)
+    check(allowed({ payload }), 'Enable profile access in Settings first', 403)
+    if (mcp && revision) await latest(id)
     if (payload.file)
       check(
         idOK(payload.file) &&
@@ -461,7 +617,7 @@ async function route(req, env) {
           ? params.protocolVersion
           : '2025-11-25',
         capabilities: { tools: {} },
-        serverInfo: { name: 'FitAtlas', version: '1.0.0' },
+        serverInfo: { name: 'FitAtlas', version: '2.0.0' },
         instructions:
           'Preserve source language, local time, units and uncertainties. Ask before staging. Display a visual for workouts. Only approval in FitAtlas changes metrics. Never report a draft as saved to the dashboard.',
       })
@@ -474,9 +630,77 @@ async function route(req, env) {
         if (params.name === 'save_draft')
           result = {
             ...(await write(a, 'draft')),
-            reviewUrl: origin + '/#inbox',
+            reviewUrl: origin + '/app#inbox',
           }
-        else if (params.name === 'review_draft') result = await latest(a.id)
+        else if (params.name === 'list_drafts')
+          result = (
+            await q(
+              rows + " AND state='draft' ORDER BY updated DESC LIMIT 50",
+              owner,
+            ).all()
+          ).results
+            .map(decode)
+            .filter(allowed)
+        else if (
+          params.name === 'read_profile' ||
+          params.name === 'read_goals'
+        ) {
+          const kind = params.name === 'read_profile' ? 'profile' : 'goals'
+          result =
+            (await list())
+              .filter((r) => r.payload.kind === kind)
+              .sort((x, y) =>
+                y.payload.date.localeCompare(x.payload.date),
+              )[0] || null
+        } else if (params.name === 'read_range') {
+          check(
+            /^\d{4}-\d\d-\d\d$/.test(a.start) &&
+              /^\d{4}-\d\d-\d\d$/.test(a.end) &&
+              a.start <= a.end &&
+              Date.parse(a.end) - Date.parse(a.start) <= 30 * 86400000,
+            'Use a range of at most 31 days',
+          )
+          const hits = (await list()).filter(
+            (r) =>
+              r.payload.date >= a.start &&
+              r.payload.date <= a.end &&
+              (!a.kind || a.kind === r.payload.kind),
+          )
+          const offset =
+            Number.isSafeInteger(a.offset) && a.offset > 0 ? a.offset : 0
+          result = {
+            total: hits.length,
+            records: hits.slice(offset, offset + 40),
+          }
+        } else if (params.name === 'search_food_history') {
+          check(
+            typeof a.query === 'string' && a.query.trim(),
+            'Search term required',
+          )
+          const normalize = (s) =>
+            s
+              .normalize('NFKD')
+              .toLowerCase()
+              .replaceAll('ي', 'ی')
+              .replaceAll('ك', 'ک')
+              .replace(/[\s‌\p{M}]/gu, '')
+          result = (await list())
+            .filter(
+              (r) =>
+                r.payload.kind === 'meal' &&
+                normalize(r.payload.name).includes(normalize(a.query)),
+            )
+            .slice(0, 20)
+        } else if (params.name === 'stage_measurement') {
+          const { id, revision, ...body } = a
+          result = {
+            ...(await write(
+              { id, revision, payload: { ...body, kind: 'body' } },
+              'draft',
+            )),
+            reviewUrl: origin + '/app#inbox',
+          }
+        } else if (params.name === 'review_draft') result = await latest(a.id)
         else {
           check(params.name === 'read_day' && /^\d{4}-\d\d-\d\d$/.test(a.date))
           result = await list(a.date)
@@ -497,6 +721,59 @@ async function route(req, env) {
       id,
       error: { code: -32601, message: 'Method not found' },
     })
+  }
+  if (path === '/api/settings' && post) {
+    const { theme, profileMcp } = await read()
+    check(
+      ['ocean', 'deep', 'light'].includes(theme) &&
+        typeof profileMcp === 'boolean',
+    )
+    await q(
+      'UPDATE fa_identity SET theme=?,profile_mcp=? WHERE owner=?',
+      theme,
+      Number(profileMcp),
+      owner,
+    ).run()
+    return json({ ok: true })
+  }
+  if (path === '/api/password' && post) {
+    const { current, salt, proof } = await read()
+    check(
+      typeof current === 'string' &&
+        typeof proof === 'string' &&
+        typeof salt === 'string' &&
+        /^[\w-]{43}$/.test(proof) &&
+        /^[\w-]{43}$/.test(salt) &&
+        (await hash(member.salt + current)) === member.verifier,
+      'Check the current password',
+    )
+    await q(
+      'UPDATE fa_identity SET salt=?,verifier=? WHERE owner=?',
+      salt,
+      await hash(salt + proof),
+      owner,
+    ).run()
+    await q(
+      "DELETE FROM fa_sessions WHERE owner=? AND kind NOT IN ('account')",
+      owner,
+    ).run()
+    return json({ ok: true }, 200, cookie('', 0))
+  }
+  if (path === '/api/restore' && post) {
+    const { items } = await read()
+    check(Array.isArray(items) && items.length > 0 && items.length <= 30)
+    for (const x of items) {
+      check(idOK(x.id) && !x.payload?.file)
+      validate(x.payload)
+    }
+    const r = await q(
+      `INSERT OR IGNORE INTO fa_log(owner,id,rev,state,payload,source,updated)
+    SELECT ?, json_extract(value,'$.id'),1,'approved',json_extract(value,'$.payload'),'Restore',? FROM json_each(?) RETURNING id`,
+      owner,
+      now,
+      JSON.stringify(items),
+    ).all()
+    return json({ saved: r.results.length })
   }
   const admin = async () =>
     !!(await q('SELECT 1 FROM fa_admin WHERE owner=?', owner).first())
@@ -597,7 +874,12 @@ async function route(req, env) {
         Array.isArray(scope) &&
         scope.length > 0 &&
         scope.length <= 7 &&
-        scope.every((k) => typeof k === 'string' && Object.hasOwn(fields, k)),
+        scope.every(
+          (k) =>
+            typeof k === 'string' &&
+            k !== 'profile' &&
+            Object.hasOwn(fields, k),
+        ),
       'Check code and categories',
     )
     const id = crypto.randomUUID()
@@ -648,7 +930,7 @@ async function route(req, env) {
     ).first()
     check(grant, 'Access unavailable', 403)
     const result = await q(
-      `SELECT a.payload FROM fa_log a JOIN fa_grants g ON a.owner=g.owner WHERE g.id=? AND g.viewer=? AND g.state='active' AND a.state='approved'
+      `SELECT a.payload FROM fa_log a JOIN fa_grants g ON a.owner=g.owner WHERE g.id=? AND g.viewer=? AND g.state='active' AND a.state='approved' AND json_extract(a.payload,'$.kind')!='profile'
       AND a.rev=(SELECT max(rev) FROM fa_log b WHERE b.owner=a.owner AND b.id=a.id AND b.state!='draft')
       AND EXISTS (SELECT 1 FROM json_each(g.scope) WHERE value=json_extract(a.payload,'$.kind'))
       ORDER BY json_extract(a.payload,'$.date') DESC,json_extract(a.payload,'$.time') DESC`,
@@ -665,6 +947,12 @@ async function route(req, env) {
   }
   if (path === '/api/data')
     return json({
+      account: {
+        email: identity.email,
+        username: member.username,
+        theme: member.theme,
+        profileMcp: !!member.profile_mcp,
+      },
       records: await list(),
       unread: await unread(),
       drafts: (

@@ -51,7 +51,7 @@ function fail(e) {
 }
 async function api(path, body) {
   const r = await fetch(
-    '/api/' + path,
+    '/app/api/' + path,
     body === undefined
       ? {}
       : {
@@ -67,6 +67,8 @@ async function api(path, body) {
         r.headers.get('content-type')?.includes('text/html')))
   )
     return null
+  if (r.redirected || !r.headers.get('content-type')?.includes('json'))
+    throw Error('Sign-in expired. Reload to continue.')
   const x = await r.json()
   if (!r.ok) throw Error(x.error)
   return x
@@ -175,7 +177,10 @@ function day(d) {
     sessions,
     moves,
     kcal: sum(food, 'kcal'),
-    kg: of('body').at(-1)?.kg,
+    kg:
+      of('body')
+        .filter((x) => x.kg != null)
+        .at(-1)?.kg ?? of('profile').at(-1)?.kg,
     ml: sum(of('water'), 'ml'),
     sets: sum(moves, 'sets'),
     mins: sum(activity, 'minutes'),
@@ -291,12 +296,26 @@ function render() {
         .map((r) => r.payload)
         .filter((p) => p.kind === 'goals' && p.date <= date)
         .sort((a, b) => b.date.localeCompare(a.date))[0] || {}
-  const theme = [
-    ['#0A2031', '#E4FBFF', '#113249', '#66E3F2', 28],
-    ['#131510', '#F5F7EE', '#22251D', '#C6FA4A', 2],
-    ['#10141E', '#F1F0FE', '#1D2433', '#B4ADFF', 0],
-    ['#F8FAFB', '#172733', '#FFFFFF', '#006961', 0],
-  ][i] || ['#0A2031', '#E4FBFF', '#113249', '#66E3F2', 18]
+  const light = account.theme === 'light',
+    theme = light
+      ? [
+          '#eef5f8',
+          '#102f43',
+          '#ffffff',
+          ['#006776', '#346336', '#614992', '#065d65'][i] || '#006776',
+          28,
+        ]
+      : [
+          ['#0A2031', '#E4FBFF', '#113249', '#66E3F2', 28],
+          ['#0B252D', '#EDFDFA', '#13383F', '#94E4AC', 28],
+          ['#102038', '#F1F0FE', '#1B3150', '#B8BDFF', 28],
+          ['#092430', '#E4FAFA', '#103746', '#63E7D0', 28],
+        ][i] || ['#0A2031', '#E4FBFF', '#113249', '#66E3F2', 18]
+  if (account.theme === 'deep') {
+    theme[0] = '#06111E'
+    theme[2] = '#102031'
+  }
+  document.documentElement.style.colorScheme = light ? 'light' : 'dark'
   const ring = (label, k, u, color, a, sub) =>
     '<button data-act="' +
     a +
@@ -395,7 +414,7 @@ function render() {
           ' sets',
           '#c6fa4a',
           'training',
-          'View session ↗',
+          'View session →',
         ) +
         ring(
           'Nutrition',
@@ -415,7 +434,7 @@ function render() {
               chart(week, 'kg'),
           ),
           panel(
-            head('Activity', btn('Muscle map ↗', 'atlas')) +
+            head('Activity', btn('Muscle map →', 'atlas')) +
               row('Duration', val(d.mins, ' min')) +
               row('Energy', val(d.energy, ' kcal')),
           ),
@@ -572,7 +591,7 @@ function render() {
   document.title = 'FitAtlas · ' + title
   app.innerHTML =
     '<div class="screen fusion ' +
-    (i === 3 ? 'week' : '') +
+    (light ? 'daylight' : '') +
     '" style="--bg:' +
     theme[0] +
     ';--fg:' +
@@ -584,7 +603,7 @@ function render() {
     ';--r:' +
     theme[4] +
     'px"><nav><a href="#overview"><img alt=FitAtlas src="/brand/horizontal-' +
-    (i === 3 ? 'primary' : 'reverse') +
+    (light ? 'primary' : 'reverse') +
     '.svg"></a><div class=navset>' +
     routes
       .slice(0, 4)
@@ -611,7 +630,7 @@ function render() {
     btn('›', 'next') +
     '</div></div><div class="row topline"><span>' +
     (demo
-      ? 'Sample data · Explore freely'
+      ? 'Guest · Sample data'
       : new Date(date + 'T12:00Z').toLocaleDateString('fa-IR', {
           weekday: 'long',
           day: 'numeric',
@@ -620,10 +639,10 @@ function render() {
         })) +
     '</span><div class=row>' +
     (demo
-      ? btn('Sign in / Create account', 'login', 'add')
+      ? '<a href=/ class=small>Home</a>' + btn('Sign in', 'login', 'add')
       : profileButton() +
         btn('Inbox · ' + drafts.length, 'inbox') +
-        btn('Account', 'account')) +
+        btn('Settings', 'account')) +
     '</div></div>' +
     (!i
       ? '<div class=days>' +
@@ -644,6 +663,7 @@ function render() {
     btn('MCP', 'connect') +
     ' Tehran time · ' +
     btn('Today', 'today') +
+    signature +
     '</footer></div>'
   $('#date').onchange = (e) => {
     if (e.target.value) {
@@ -676,31 +696,416 @@ function dialog(title, html) {
   if (!modal.open) modal.showModal()
   modal.scrollTop = 0
 }
+const signature = '<span class=signature>Made with ❤️ Hamid</span>'
+const brand =
+  '<a class=homebrand href="/"><img src="/brand/horizontal-reverse.svg" alt="FitAtlas"></a>'
+const authorize = location.pathname === '/app/authorize'
+let account = {},
+  identity,
+  profileDraft = {},
+  wizardIndex = 0
+const guest = location.pathname.startsWith('/guest')
+const isApp = location.pathname.startsWith('/app')
+const getProfile = () => records.find((r) => r.payload.kind === 'profile')
+const latestValue = (k) =>
+  records
+    .filter(
+      (r) =>
+        ['body', 'profile'].includes(r.payload.kind) && r.payload[k] != null,
+    )
+    .sort((x, y) => y.payload.date.localeCompare(x.payload.date))[0]?.payload[k]
+const onboarding = [
+  [
+    'About you',
+    'displayName birthYear sex',
+    'Choose a display name and a body model. You can leave fields empty.',
+  ],
+  [
+    'Measurements',
+    'heightCm kg',
+    'Use centimeters and kilograms. You can update either measurement later.',
+  ],
+  [
+    'Movement & goals',
+    'activityLevel sport aim',
+    'What activities do you enjoy and what would you like to achieve?',
+  ],
+  [
+    'Health & mobility',
+    'conditions injuries medications',
+    'Optional. Include relevant conditions, pain, restrictions or medication.',
+  ],
+  [
+    'Food & preferences',
+    'diet allergies restrictions',
+    'Optional. Include any allergies, dietary requirements or preferences.',
+  ],
+]
+const profileKeys = onboarding.map((s) => s[1]).join(' ')
+const landingSections = [
+  [
+    'Overview',
+    'Your day at a glance',
+    'See meals, water, working sets and weight on the same timeline.',
+  ],
+  [
+    'Training',
+    'Every set in context',
+    'Review each lift alongside session time and heart rate.',
+  ],
+  [
+    'Body atlas',
+    'Turn the model. Pick a muscle.',
+    'See primary and supporting regions from exercise tags. Explore approximate joints and switch body models.',
+  ],
+  [
+    'Week log',
+    'Compare seven days',
+    'Check your week without counting missing days as zero.',
+  ],
+]
+function landing() {
+  document.title = 'FitAtlas · Training & nutrition'
+  app.innerHTML =
+    '<div class="home"><nav>' +
+    brand +
+    '<a class=cta href="/login">Enter app →</a></nav><section class=intro><div><small>TRAINING &nbsp; / &nbsp; NUTRITION &nbsp; / &nbsp; HEALTH</small><h1>One log for your<br><em>whole week.</em></h1><p>Track what you lift, what you eat and how your body changes. Review entries yourself or bring a draft from ChatGPT.</p><div class=links><a class=cta href="/login">Get started →</a><a href="/guest">Explore as guest →</a></div></div><div class=stageShot><img src="/tour/overview.webp" alt="Sample overview with training, food and water rings"></div></section><section class=tour><h2>Inside FitAtlas</h2><div class=shots>' +
+    landingSections
+      .map(
+        ([name, title, text], i) =>
+          '<article><small>0' +
+          (i + 1) +
+          ' / ' +
+          name +
+          '</small><h3>' +
+          title +
+          '</h3><p>' +
+          text +
+          '</p><a href="/guest#' +
+          routes[i] +
+          '"><img loading=lazy src="/tour/' +
+          routes[i] +
+          '.webp" alt="' +
+          name +
+          ' • open guest view"></a></article>',
+      )
+      .join('') +
+    '</div></section><section class=boundary><h2>Your records, your decision.</h2><p>Approve ChatGPT drafts, import supported Google Health and Samsung Health files, or share selected categories with another account. Guest views use sample data.</p><p>FitAtlas is a personal log. It cannot diagnose conditions or measure muscle activation. Health files require manual import. There is no continuous wearable sync.</p><a href="/login" class=cta>Enter FitAtlas →</a></section><footer>' +
+    signature +
+    btn('Licenses & credits', 'credits') +
+    '</footer></div>'
+}
+function authPage(title, content) {
+  app.innerHTML =
+    '<div class="gate">' +
+    brand +
+    '<section><h1>' +
+    title +
+    '</h1>' +
+    content +
+    '<p id=gateError role=alert></p></section>' +
+    signature +
+    '</div>'
+}
 function login() {
-  dialog(
-    'Your FitAtlas account',
-    '<p>Use your private access key on any device. Keep it in a password manager. A lost key cannot be reset by email.</p><form id=login><label>Access key<input id=key type=password autocomplete=current-password required></label><br><div class=row><button class=ok>Sign in</button>' +
-      btn('Create account', 'create') +
-      '</div></form>',
+  if (location.pathname !== '/login') {
+    location.assign('/login')
+    return
+  }
+  authPage(
+    'Enter FitAtlas',
+    '<p>For a private account, verify your email through Cloudflare Access, then sign in or register with your username and password.</p><a class=cta href="/app">Sign in or register →</a><a class=secondary href="/guest">Explore as guest</a><small>Guest mode uses sample records only. No email required.</small>',
   )
-  $('#login').onsubmit = (e) => {
+}
+const base64url = (bytes) =>
+  btoa(String.fromCharCode(...new Uint8Array(bytes)))
+    .replaceAll('+', '-')
+    .replaceAll('/', '_')
+    .replaceAll('=', '')
+const newSalt = () => base64url(crypto.getRandomValues(new Uint8Array(32)))
+async function proof(password, salt) {
+  const bytes = new TextEncoder()
+  const key = await crypto.subtle.importKey(
+    'raw',
+    bytes.encode(password),
+    'PBKDF2',
+    false,
+    ['deriveBits'],
+  )
+  return base64url(
+    await crypto.subtle.deriveBits(
+      {
+        name: 'PBKDF2',
+        hash: 'SHA-256',
+        iterations: 600000,
+        salt: bytes.encode('FitAtlas:v2:' + salt),
+      },
+      key,
+      256,
+    ),
+  )
+}
+const newPassword =
+  '<label>Password<input type=password autocomplete=new-password minlength=12 maxlength=128 required id=pw></label><label>Repeat password<input type=password autocomplete=new-password required id=repeat></label><small>Use at least 12 characters. Save your credentials securely.</small>'
+async function credentials() {
+  identity = await api('identity')
+  const create = !identity.registered
+  authPage(
+    create ? 'Create your account' : 'Welcome back',
+    '<p>Email verified · ' +
+      esc(identity.email) +
+      '</p><form id=signin><label>Username<input autocomplete=username minlength=3 maxlength=40 required id=username></label>' +
+      (create
+        ? newPassword +
+          '<details open><summary>Already have a FitAtlas key?</summary><p>Paste the previous key now to keep your log, sharing and admin role. Leave blank only for a new account.</p><label>Previous key (optional)<input type=password id=legacy autocomplete=off></label></details>'
+        : '<label>Password<input type=password autocomplete=current-password required id=pw></label>') +
+      '<button class=cta>' +
+      (create ? 'Register' : 'Sign in') +
+      '</button></form><a class=secondary href="/cdn-cgi/access/logout">Switch email</a>',
+  )
+  $('#signin').onsubmit = async (e) => {
     e.preventDefault()
-    enter($('#key').value.trim(), false).catch(fail)
+    const submit = e.target.querySelector('button')
+    submit.disabled = true
+    try {
+      const salt = create ? newSalt() : identity.salt
+      if (create && $('#repeat').value !== $('#pw').value)
+        throw Error('The two passwords differ.')
+      await api('login', {
+        create,
+        salt,
+        username: $('#username').value.trim(),
+        proof: await proof($('#pw').value, salt),
+        legacy: $('#legacy')?.value.trim(),
+      })
+      await start()
+    } catch (e) {
+      $('#gateError').textContent = e.message
+    } finally {
+      submit.disabled = false
+    }
   }
 }
-async function enter(key, create) {
-  await api('login', { key, create })
-  modal.close()
-  modal.replaceChildren()
-  date = today
-  await refresh(true)
-  if (location.pathname === '/authorize') consent()
+function wizard(index = 0, reset = false) {
+  if (reset) profileDraft = { ...(getProfile()?.payload || {}) }
+  wizardIndex = index
+  const step = onboarding[index]
+  if (!step) {
+    dialog(
+      'Review private profile',
+      '<p>Only you can see this profile by default. It is excluded from read-only shares. ChatGPT profile access is off unless enabled in Settings.</p>' +
+        profileKeys
+          .split(' ')
+          .filter((k) => profileDraft[k] != null)
+          .map((k) =>
+            row(
+              esc(captions[k] || k),
+              '<bdi dir=auto>' + esc(profileDraft[k]) + '</bdi>',
+            ),
+          )
+          .join('') +
+        '<br>' +
+        btn('Back', 'wizardback') +
+        btn('Confirm & save', 'saveprofile', 'ok'),
+    )
+    return
+  }
+  dialog(
+    step[0],
+    '<div class=flow><i style="width:' +
+      20 * (index + 1) +
+      '%"></i></div><small>STEP ' +
+      (index + 1) +
+      ' OF 5</small><p>' +
+      step[2] +
+      '</p><form id=wizard><div class="grid healthfields">' +
+      fields(step[1], profileDraft) +
+      '</div><div class=row>' +
+      (index
+        ? btn('Back', 'wizardback')
+        : '<small>All steps optional</small>') +
+      '<button class=ok>' +
+      (index === 4 ? 'Review' : 'Continue') +
+      ' →</button></div></form>',
+  )
+  $('#wizard').onsubmit = (e) => {
+    e.preventDefault()
+    collectStep()
+    wizard(index + 1)
+  }
+}
+function collectStep() {
+  if (!$('#wizard')) return
+  for (const k of onboarding[wizardIndex][1].split(' ')) delete profileDraft[k]
+  Object.assign(profileDraft, values($('#wizard')))
+}
+async function start() {
+  const x = await api('data')
+  if (!x) return credentials()
+  account = x.account
+  live = true
+  demo = false
+  loaded = true
+  records = x.records
+  drafts = x.drafts
+  unread = x.unread
+  sex =
+    getProfile()?.payload.sex?.toLowerCase() === 'female' ? 'female' : 'male'
+  render()
+  if (authorize) consent()
+  else if (!getProfile()) wizard(0, true)
+}
+function settings(member) {
+  const block = (name, s) =>
+    '<section class=setting><h3>' + name + '</h3>' + s + '</section>'
+  dialog(
+    'Settings',
+    block(
+      'Account',
+      '<p>' +
+        esc(account.username) +
+        ' · ' +
+        esc(account.email) +
+        '</p>' +
+        btn('Change password', 'password') +
+        btn('Sign out', 'logout'),
+    ) +
+      block(
+        'Health & goals',
+        '<p>' +
+          val(latestValue('heightCm'), ' cm') +
+          ' · ' +
+          val(latestValue('kg'), ' kg') +
+          '</p>' +
+          btn('Health profile', 'profile') +
+          btn('Height & weight', 'new:body') +
+          btn('Targets', 'new:goals'),
+      ) +
+      block(
+        'Appearance',
+        '<select id=theme aria-label="Theme">' +
+          ['ocean', 'deep', 'light']
+            .map(
+              (n, i) =>
+                '<option value=' +
+                n +
+                (account.theme === n ? ' selected' : '') +
+                '>' +
+                ['Ocean', 'Midnight', 'Daylight'][i] +
+                '</option>',
+            )
+            .join('') +
+          '</select>',
+      ) +
+      block(
+        'Privacy & connections',
+        btn('Sharing', 'community') +
+          profileButton() +
+          btn('ChatGPT · MCP', 'connect') +
+          btn('Revoke MCP', 'revoke') +
+          '<label class=pick><input type=checkbox id=profileMcp ' +
+          (account.profileMcp ? 'checked' : '') +
+          '>Allow connected MCP clients to read and draft changes to my private health profile</label>' +
+          btn('Save theme & privacy', 'prefs', 'ok'),
+      ) +
+      block(
+        'Data & backup',
+        btn('Health files', 'exchange') +
+          btn('Download JSON', 'export') +
+          btn('Restore JSON', 'restore') +
+          '<small>Includes private profile and drafts. Store securely. File contents excluded.</small>',
+      ) +
+      block(
+        'System',
+        member.admin
+          ? btn('Admin · Activity', 'admin')
+          : btn('Activate admin', 'activate'),
+      ) +
+      signature,
+  )
+}
+function changePassword() {
+  dialog(
+    'Change password',
+    '<form id=change class=gateform><label>Current password<input type=password id=old required autocomplete=current-password></label>' +
+      newPassword +
+      '<p>This signs out all devices and revokes MCP access.</p><button class=ok>Save and sign out</button></form>',
+  )
+  $('#change').onsubmit = async (e) => {
+    e.preventDefault()
+    try {
+      if ($('#pw').value !== $('#repeat').value)
+        throw Error('Passwords do not match.')
+      const salt = newSalt(),
+        x = await api('identity')
+      await api('password', {
+        current: await proof($('#old').value, x.salt),
+        salt,
+        proof: await proof($('#pw').value, salt),
+      })
+      location.replace('/cdn-cgi/access/logout')
+    } catch (e) {
+      fail(e)
+    }
+  }
+}
+function restore() {
+  dialog(
+    'Restore FitAtlas JSON',
+    '<p>Restore missing approved records only. Existing IDs, pending drafts, access settings and attachments are excluded. Review the file before continuing.</p><input type=file id=backup accept=".json"><div id=restoreInfo></div>',
+  )
+  $('#backup').onchange = async (e) => {
+    const container = $('#restoreInfo')
+    container.replaceChildren()
+    try {
+      const file = e.target.files[0]
+      if (!file || file.size > 16000000)
+        throw Error('Choose a JSON backup under 16 MB.')
+      const x = JSON.parse(await file.text()),
+        existing = new Set([...records, ...drafts].map((r) => r.id))
+      const items = x.records
+        .filter((r) => !existing.has(r.id) && r.state === 'approved')
+        .map((r) => {
+          const { file, ...payload } = r.payload
+          return { id: r.id, payload }
+        })
+      container.innerHTML =
+        '<p>' +
+        items.length +
+        ' missing records</p>' +
+        items
+          .slice(0, 10)
+          .map((r) => row(esc(r.payload.date), esc(r.payload.kind)))
+          .join('') +
+        (items.length
+          ? '<button id=doRestore class=ok>Confirm restore</button>'
+          : '')
+      if (items.length)
+        container.querySelector('button').onclick = async (e) => {
+          e.target.disabled = true
+          let n = 0
+          try {
+            for (let i = 0; i < items.length; i += 3)
+              n += (await api('restore', { items: items.slice(i, i + 3) }))
+                .saved
+            modal.close()
+            notify(n + ' records restored')
+          } catch (e) {
+            fail(e)
+          } finally {
+            await refresh(true)
+          }
+        }
+    } catch (e) {
+      fail(e)
+    }
+  }
 }
 function consent() {
   if (!live) return login()
   dialog(
     'Connect ChatGPT?',
-    '<p>Allow ChatGPT to read your approved records by day and submit drafts for this account. It cannot approve entries. Only continue if you started this connection. Revoke access in Account.</p>' +
+    '<p>Allow ChatGPT to read approved records, measurements, goals and drafts, search food history and stage changes. Private profile access follows Settings. It cannot approve entries. Only continue if you started this connection. Revoke access in Account.</p>' +
       btn('Allow access', 'allow', 'ok') +
       btn('Cancel', 'cancel'),
   )
@@ -710,6 +1115,7 @@ const kinds = {
   water: 'Water',
   workout: 'Workout',
   activity: 'Activity',
+  profile: 'Private profile',
   body: 'Body composition',
   goals: 'Targets',
   day: 'Day status',
@@ -719,12 +1125,22 @@ const keys = {
     'name minutes end kcal avgHR maxHR device cardioLoad zoneMinutes light moderate vigorous peak',
   activity: 'name minutes steps km kcal device avgHR maxHR',
   meal: 'name mealType portion grams kcal protein carbs fat fiber sugar sodium brand estimated foodId version',
-  body: 'kg bmi fatPercent muscleKg waterPercent visceral bmr boneKg proteinPercent age score device',
+  profile: profileKeys,
+  body: 'heightCm kg bmi fatPercent muscleKg waterPercent visceral bmr boneKg proteinPercent age score device',
   water: 'ml',
   goals: 'sets kcal ml protein fiber kg',
   day: 'status',
 }
 const captions = {
+  heightCm: 'Height (cm)',
+  birthYear: 'Year of birth',
+  displayName: 'Display name',
+  sex: 'Body model',
+  activityLevel: 'Activity level',
+  aim: 'Personal goals',
+  conditions: 'Health conditions',
+  sport: 'Preferred activities',
+  diet: 'Dietary pattern',
   mealType: 'Meal',
   ml: 'Water (ml)',
   kg: 'Weight (kg)',
@@ -750,10 +1166,12 @@ const captions = {
   cardioLoad: 'Cardio load',
 }
 const strings =
-  'name mealType portion brand foodId version device loadType side primary support notes raw status time date end'.split(
+  'displayName sex activityLevel sport aim conditions injuries medications allergies diet restrictions name mealType portion brand foodId version device loadType side primary support notes raw status time date end'.split(
     ' ',
   )
 const options = {
+  sex: ['Male', 'Female'],
+  activityLevel: ['Sedentary', 'Light', 'Moderate', 'Active', 'Very active'],
   status: ['Complete', 'Partial', 'No activity'],
   mealType: [
     'Breakfast',
@@ -872,7 +1290,11 @@ function values(node) {
   )
 }
 function editor(r) {
-  if (demo) return login()
+  if (demo)
+    return dialog(
+      'Guest mode',
+      '<p>Sample data is read-only. Sign in to save your own entries.</p><a class=cta href="/login">Sign in</a>',
+    )
   current = r
   const p = r.payload,
     k = p.kind,
@@ -928,7 +1350,9 @@ function editor(r) {
         : '') +
       '<p>Optional photo or PDF · WebP or flattened PDF up to 8 MiB</p><input id=file type=file accept="image/*,application/pdf"><p id=result></p>' +
       (p.file
-        ? '<a href="/api/file?id=' + esc(p.file) + '">Download attachment</a>'
+        ? '<a href="/app/api/file?id=' +
+          esc(p.file) +
+          '">Download attachment</a>'
         : '') +
       '<br><br><button class=ok>Review before saving</button> ' +
       (r.state === 'draft' ? btn('Discard draft', 'discard') : '') +
@@ -1104,6 +1528,7 @@ async function community() {
       btn('Copy', 'copycode') +
       '</div><h2>Share my records</h2><label>Recipient’s sharing code<input id=recipient maxlength=20 autocomplete=off></label><div class="grid scopes">' +
       Object.entries(kinds)
+        .filter(([k]) => k !== 'profile')
         .map(
           ([k, v]) =>
             '<label><input type=checkbox value="' + k + '">' + v + '</label>',
@@ -1413,30 +1838,52 @@ async function action(b) {
     case 'login':
       login()
       break
-    case 'create': {
-      const key = btoa(
-        String.fromCharCode(...crypto.getRandomValues(new Uint8Array(32))),
-      )
-        .replaceAll('+', '-')
-        .replaceAll('/', '_')
-        .replaceAll('=', '')
-      dialog(
-        'Save your private key',
-        '<p>This is the only way back into your account. Store it securely before continuing. Do not send it in chat.</p><input readonly id=newkey value="' +
-          key +
-          '"><br><br>' +
-          btn('Copy key', 'copy') +
-          btn('I saved it · Create account', 'join', 'ok'),
-      )
-      break
+    case 'profile':
+      return wizard(0, true)
+    case 'wizardback':
+      collectStep()
+      return wizard(wizardIndex - 1)
+    case 'saveprofile': {
+      const existing = getProfile()
+      const payload = {
+        ...profileDraft,
+        kind: 'profile',
+        timezone: tz,
+        date: today,
+      }
+      await api('confirm', {
+        id: existing?.id || crypto.randomUUID(),
+        revision: existing?.rev || 0,
+        payload,
+      })
+      sex = payload.sex?.toLowerCase() === 'female' ? 'female' : 'male'
+      modal.close()
+      await refresh(true)
+      notify('Profile saved')
+      return
     }
-    case 'copy':
-      await navigator.clipboard.writeText($('#newkey').value)
-      b.textContent = 'Copied'
-      break
-    case 'join':
-      await enter($('#newkey').value, true)
-      break
+    case 'restore':
+      return restore()
+    case 'password':
+      return changePassword()
+    case 'prefs': {
+      const prefs = {
+        theme: $('#theme').value,
+        profileMcp: $('#profileMcp').checked,
+      }
+      if (
+        !account.profileMcp &&
+        prefs.profileMcp &&
+        !confirm('Share your medical profile with connected MCP clients?')
+      )
+        return
+      await api('settings', prefs)
+      Object.assign(account, prefs)
+      modal.close()
+      render()
+      notify('Settings saved')
+      return
+    }
     case 'allow':
       location.href = (
         await api(
@@ -1548,25 +1995,8 @@ async function action(b) {
       return showBatch(+n)
     case 'importhealth':
       return importRows()
-    case 'account': {
-      const member = await api('community')
-      dialog(
-        'Account',
-        '<p>Private workspace · Asia/Tehran</p>' +
-          btn('Sharing', 'community', 'ok') +
-          btn('Health files', 'exchange') +
-          profileButton() +
-          (member.admin
-            ? btn('Admin · Activity', 'admin')
-            : btn('Activate admin', 'activate')) +
-          btn('Set targets', 'new:goals') +
-          btn('Export JSON', 'export') +
-          btn('Connect ChatGPT', 'connect') +
-          btn('Revoke MCP access', 'revoke') +
-          btn('Sign out', 'logout'),
-      )
-      break
-    }
+    case 'account':
+      return settings(await api('community'))
     case 'revoke':
       await api('revoke', {})
       b.textContent = 'Access revoked'
@@ -1585,12 +2015,12 @@ async function action(b) {
     case 'logout':
       await api('logout', {})
       localStorage.removeItem('fitAlerts')
-      location.replace('/')
+      location.replace('/cdn-cgi/access/logout')
       break
     case 'credits':
       dialog(
         'Licenses & credits',
-        '<p>BodyParts3D © The Database Center for Life Science · CC BY 4.0. Female body by MakeHuman · CC0. Adapted by open-anatomy-3d and FitAtlas. Models simplified, recolored and filtered. Joint centers are approximate.</p><p>Three.js · PDF.js · pdf-lib · Meshoptimizer · glTF Transform. UI Skills and Unslop informed design.</p><a href="/notices.txt" target=_blank>Attribution and full license texts ↗</a>',
+        '<p>BodyParts3D © The Database Center for Life Science · CC BY 4.0. Female body by MakeHuman · CC0. Adapted by open-anatomy-3d and FitAtlas. Models simplified, recolored and filtered. Joint centers are approximate.</p><p>Three.js · PDF.js · pdf-lib · Meshoptimizer · glTF Transform. UI Skills and Unslop informed design.</p><a href="/notices.txt" target=_blank>Attribution and full license texts →</a>',
       )
       break
     case 'connect':
@@ -1678,7 +2108,7 @@ document.addEventListener('click', async (e) => {
   }
 })
 window.onhashchange = () => {
-  render()
+  if (guest || live) render()
   scrollTo(0, 0)
 }
 modal.onclose = () => {
@@ -1688,14 +2118,18 @@ modal.onclose = () => {
   modal.replaceChildren()
   current = null
 }
-refresh(true)
-  .then(() => {
-    loaded = true
-    if (location.pathname === '/authorize') consent()
+if (isApp)
+  start().catch((e) => {
+    authPage(
+      'Sign in again',
+      '<p>' + esc(e.message) + '</p><a class=cta href="/app">Retry</a>',
+    )
   })
-  .catch(() => {
-    app.textContent = 'Cannot load FitAtlas. Check your connection and reload.'
-  })
+else if (guest) {
+  records = sample()
+  render()
+} else if (location.pathname === '/login') login()
+else landing()
 setInterval(() => {
   if (shared && $('#reader')) viewShare(shared, true).catch(fail)
   if (loaded && live && !document.hidden && !modal.open) refresh().catch(fail)

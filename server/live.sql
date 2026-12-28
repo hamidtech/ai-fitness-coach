@@ -26,3 +26,9 @@ END;
 CREATE TRIGGER IF NOT EXISTS fa_file_event AFTER INSERT ON fa_files BEGIN
 INSERT INTO fa_events(who,event,at) VALUES(NEW.owner,'Private upload',NEW.created);
 END;
+CREATE TABLE IF NOT EXISTS fa_identity(
+  subject TEXT PRIMARY KEY, owner TEXT NOT NULL UNIQUE, username TEXT NOT NULL COLLATE NOCASE UNIQUE,
+  salt TEXT NOT NULL, verifier TEXT NOT NULL, created INTEGER NOT NULL,
+  failures INTEGER NOT NULL DEFAULT 0, next_try INTEGER NOT NULL DEFAULT 0,
+  theme TEXT NOT NULL DEFAULT 'ocean', profile_mcp INTEGER NOT NULL DEFAULT 0
+);

@@ -1,4 +1,4 @@
-# FitAtlas · Brand book 1.0
+# FitAtlas · Brand book 1.1
 
 ![FitAtlas](../../public/brand/horizontal-primary.svg)
 
@@ -15,11 +15,11 @@ The voice is calm, specific and personal. Use “7 working sets”, “Weight la
 | Surface | Canvas | Panel | Text | Accent | Form |
 |---|---|---|---|---|---|
 | Overview | #0A2031 | #113249 | #E4FBFF | #66E3F2 | Round, generous, three rings |
-| Training | #131510 | #22251D | #F5F7EE | #C6FA4A | Square edges, oversized set count |
-| Body atlas | #10141E | #1D2433 | #F1F0FE | #B4ADFF | Technical labels, anatomical illustration |
-| Week log | #F8FAFB | #FFFFFF | #172733 | #006961 | Light table, tabular numbers |
+| Training | #0B252D | #13383F | #EDFDFA | #94E4AC | Rounded panels, oversized set count |
+| Body atlas | #102038 | #1B3150 | #F1F0FE | #B8BDFF | Technical labels, anatomical illustration |
+| Week log | #092430 | #103746 | #E4FAFA | #63E7D0 | Tonal table, tabular numbers |
 
-Preserve shared navigation, heading positions and selected date. Primary muscles use coral and supporting regions amber. Always pair color with a textual role. Cyan denotes water, lime denotes training and apricot denotes food on the overview. A missing target gets a numeric value without an implied percentage. Show over-target numbers even when an arc reaches its limit.
+Use Overview as the shape and spacing baseline. Ocean is the default theme. Midnight and Daylight are account preferences. Preserve shared navigation, heading positions and selected date. Primary muscles use coral and supporting regions amber. Always pair color with a textual role. Cyan denotes water, lime denotes training and apricot denotes food on the overview. A missing target gets a numeric value without an implied percentage. Show over-target numbers even when an arc reaches its limit.
 
 ## Type, direction and interaction
 

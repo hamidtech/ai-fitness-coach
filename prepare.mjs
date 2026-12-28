@@ -38,6 +38,7 @@ for (const sex of ['male', 'female']) {
 const notices = []
 for (const key of [
   'three',
+  'jose',
   'fflate',
   'papaparse',
   'open-anatomy-3d',

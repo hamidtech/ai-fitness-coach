@@ -1,4 +1,20 @@
-import worker from './live.mjs'
+import { route } from './live.mjs'
+const users = new Map()
+let pending
+const worker = {
+  async fetch(req, env) {
+    try {
+      return await route(
+        req,
+        env,
+        users.get(req.headers.get('cookie')) || pending,
+      )
+    } catch (e) {
+      if (e instanceof Response) return e
+      throw e
+    }
+  },
+}
 import { DatabaseSync } from 'node:sqlite'
 import { readFileSync } from 'node:fs'
 import assert from 'node:assert/strict'
@@ -36,7 +52,13 @@ async function account() {
   const key = Buffer.from(crypto.getRandomValues(new Uint8Array(32))).toString(
     'base64url',
   )
-  const res = await call('/api/login', { data: { key, create: true } })
+  const res = await (async () => {
+    pending = { sub: crypto.randomUUID(), email: 'fake@example.invalid' }
+    return call('/api/login', {
+      data: { proof: key, create: true, salt: key, username: pending.sub },
+    })
+  })()
+  users.set(res.headers.get('set-cookie').split(';')[0], pending)
   return res.headers.get('set-cookie').split(';')[0]
 }
 const cookie = await account(),
@@ -114,6 +136,55 @@ data.revision = 2
 await call('/api/confirm', { cookie, data })
 assert.equal((await get(cookie)).records[0].payload.kcal, 210)
 assert.equal((await get(cookie)).drafts.length, 0)
+const rpc = async (name, args = {}) =>
+  (
+    await (
+      await call('/mcp', {
+        headers,
+        data: {
+          jsonrpc: '2.0',
+          id: 3,
+          method: 'tools/call',
+          params: { name, arguments: args },
+        },
+      })
+    ).json()
+  ).result
+const staged = await rpc('stage_measurement', {
+  id: crypto.randomUUID(),
+  revision: 0,
+  heightCm: 175,
+  date: '2026-12-23',
+})
+assert.equal(JSON.parse(staged.content[0].text).state, 'draft')
+assert.equal(
+  JSON.parse(
+    (await rpc('search_food_history', { query: 'عدسی' })).content[0].text,
+  ).length,
+  1,
+)
+assert.equal(
+  JSON.parse(
+    (await rpc('read_range', { start: '2026-12-01', end: '2026-12-25' }))
+      .content[0].text,
+  ).total,
+  1,
+)
+const prof = {
+  id: crypto.randomUUID(),
+  revision: 0,
+  payload: { kind: 'profile', date: '2026-11-25', conditions: 'private' },
+}
+await call('/api/confirm', { cookie, data: prof })
+assert.equal((await rpc('read_profile')).content[0].text, 'null')
+await call('/api/settings', {
+  cookie,
+  data: { theme: 'deep', profileMcp: true },
+})
+assert.equal(
+  JSON.parse((await rpc('read_profile')).content[0].text).payload.conditions,
+  'private',
+)
 await call('/api/revoke', { cookie, data: {} })
 await call('/mcp', { headers, status: 401 })
 console.log(
@@ -192,3 +263,17 @@ assert.equal((await send('import', cookie, batch)).saved, 0)
 console.log(
   'PASS: admin claim, metadata isolation, share acceptance, filtering, revoke, notifications, import replay',
 )
+const hashKey = async s=>Buffer.from(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s))).toString('base64url')
+const legacy = Buffer.from(crypto.getRandomValues(new Uint8Array(32))).toString('base64url')
+const owner = await hashKey('fit:'+legacy)
+sql.prepare("INSERT INTO fa_sessions VALUES(?,?,'account',?,?)").run(owner,owner,8640000000000000,'{}')
+sql.prepare("INSERT INTO fa_log VALUES(?,?,1,'approved',?,'Web',?)").run(owner,crypto.randomUUID(),JSON.stringify({kind:'water',ml:400,date:'2026-12-28'}),Date.now())
+pending={sub:'old',email:'old@example.invalid'}
+const signup={username:'legacy_test',proof:legacy,salt:legacy,legacy,create:true}
+const migrated=await call('/app/api/login',{data:signup})
+const oldCookie=migrated.headers.get('set-cookie').split(';')[0]
+assert.equal((await get(oldCookie)).records[0].payload.ml,400)
+pending={sub:'unrelated',email:'other@example.invalid'}
+await call('/app/api/data',{cookie:oldCookie,status:401})
+await call('/app/api/login',{data:{...signup,username:'different'},status:409})
+console.log('PASS: linked legacy history and cross-identity session denial')

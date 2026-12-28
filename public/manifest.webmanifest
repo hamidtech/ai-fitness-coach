@@ -2,7 +2,7 @@
   "name": "FitAtlas",
   "short_name": "FitAtlas",
   "display": "standalone",
-  "start_url": "/",
+  "start_url": "/login",
   "background_color": "#0A2639",
   "theme_color": "#0A2639",
   "icons": [
