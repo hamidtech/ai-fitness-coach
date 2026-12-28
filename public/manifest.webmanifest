@@ -1,1 +1,34 @@
-{"name":"FitAtlas Preview","short_name":"FitAtlas","display":"standalone","start_url":"/","background_color":"#06111e","theme_color":"#06111e","icons":[{"src":"/mark.svg","sizes":"any","type":"image/svg+xml"}]}
+{
+  "name": "FitAtlas Preview",
+  "short_name": "FitAtlas",
+  "display": "standalone",
+  "start_url": "/",
+  "background_color": "#0A2639",
+  "theme_color": "#0A2639",
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/maskable-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/icons/maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

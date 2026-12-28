@@ -1,10 +1,12 @@
-# FitAtlas · Brand book 0.1
+# FitAtlas · Brand book 1.0
 
-**Status** — Approved interface direction. Proposed identity system pending logo selection.
+![FitAtlas](../../public/brand/horizontal-primary.svg)
+
+Selected 28 December 2026 · Study 18 → variant 06. The forward-leaning F draws a runner in motion. The leaf completes the lower stroke and represents nutrition.
 
 ## Positioning
 
-FitAtlas makes a person's training and daily health records navigable. “Fit” signals movement. “Atlas” signals orientation and the human body. Use **FitAtlas** as one word with a capital F and A. The working wordmark accents Atlas in the section color. The current diamond favicon is a placeholder.
+FitAtlas makes a person's training and daily health records navigable. “Fit” signals movement. “Atlas” signals orientation and the human body. Use **FitAtlas** as one word with a capital F and A.
 
 The voice is calm, specific and personal. Use “7 working sets”, “Weight last recorded on Friday” and “Review 2 uncertain portions”. Avoid praise for missing meals, guilt about missed days, clinical certainty, opaque scores and promises about results. Show units and provenance near the number.
 
@@ -25,22 +27,27 @@ The snapshot uses Arial and system monospace. Use tabular figures, short sentenc
 
 Use four-pixel spacing increments, 16px panel gaps and 24px desktop panel padding. The reference switches at 740px. For production target 44px touch controls, visible focus, keyboard equivalents for tapping regions, accessible chart tables, reduced motion and contrast checks in every theme. Distinguish selected states with an underline or outline. Avoid extra gradients, decorative statistics and generic AI imagery.
 
-## Logo brief · round one
+## Logo system
 
-Explore six families of six symbols. The board is numbered left to right, top to bottom.
+| Layout | Light canvas | Dark canvas | Minimum width |
+|---|---|---|---|
+| horizontal | [Primary](../../public/brand/horizontal-primary.svg) | [Reverse](../../public/brand/horizontal-reverse.svg) | 120 px |
+| stacked | [Primary](../../public/brand/stacked-primary.svg) | [Reverse](../../public/brand/stacked-reverse.svg) | 96 px |
+| symbol | [Primary](../../public/brand/symbol-primary.svg) | [Reverse](../../public/brand/symbol-reverse.svg) | 48 px |
 
-| IDs | Theme | Test |
-|---|---|---|
-| 01–06 | FA monogram | Does the counterspace stay open? |
-| 07–12 | Atlas and navigation | Can it avoid looking like a maps utility? |
-| 13–18 | Human motion | Can it represent different people without stereotypes? |
-| 19–24 | Progress and orbits | Does it remain distinct from dashboard controls? |
-| 25–30 | Anatomy and balance | Does it feel approachable at small sizes? |
-| 31–36 | Abstract hybrids | Is the silhouette recognizable without text? |
+Use the horizontal arrangement in headers and the centered stack on covers. Leave one head diameter free on all sides, measured at final size. The icon files include their own padding. Preserve the runner’s direction in RTL screens. Keep the outlined lettering intact. Never stretch, rotate, add shadows, recolor by section or separate the leaf from the runner.
 
-First round uses flat single-color symbols on a consistent background. No stock gym clip art, borrowed marks, gradients, skulls or tiny detail. Score candidates for distinctiveness (30%), small-size recognition (25%), relevance (20%), one-color performance (15%) and pairing with the wordmark (10%). These weights are proposed. Retain candidate IDs across review rounds.
+### Color and contrast
 
-Before approval, test 16, 24, 32, 48, 192 and 512px, light and dark, maskable crop and one ink. Review rights and trademark conflicts separately. After selection produce original vector masters, horizontal and stacked lockups, exact clear space and minimum size, favicon, PWA icons, monochrome and reverse variants, misuse examples and asset licenses. Avoid adopting an unreviewed generated sketch as production artwork.
+Use navy #0A2639 with leaf #98CC28 on white. On navy use white with lime #C6FA4A. Green on white is decorative only. Use navy for text on light backgrounds. On busy imagery use an opaque panel. For single-color printing use the ink or white version of each layout. Give a linked logo the accessible name “FitAtlas home”. Hide duplicate decorative marks from assistive technology.
+
+### App icons
+
+Use mark.svg or the simplified 16, 24 and 32 pixel PNGs for browser tabs. Use the regular artwork at 48, 180 (Apple), 192 and 512 pixels. Maskable exports at 192 and 512 use a smaller inset to survive circular cropping. Allow the OS to apply its own corner radius.
+
+### Artwork and rights
+
+Custom SVG paths redraw the selected image and lettering. No external font file is required for the logo. These project assets carry no separate permission for third-party brand use. Trademark clearance is outstanding. Review font licenses before bundling UI fonts.
 
 ## Design references
 

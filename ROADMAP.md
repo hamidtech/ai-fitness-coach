@@ -3,7 +3,7 @@
 - [x] Preserve native archive and switch the default branch to web.
 - [x] Establish the approved four-section reference in design/baseline.
 - [x] Prototype sports-only GLBs, multilingual lookup, local file processing and MCP staging.
-- [ ] Select a logo and complete vector, icon and accessibility specifications.
+- [x] Select a logo and complete vector, icon and accessibility specifications.
 - [ ] Port the selected four screens to production components and replace sample state.
 - [ ] Implement identity, private storage, domain tables, backup and restore.
 - [ ] Rehearse private migration and reconcile records.
