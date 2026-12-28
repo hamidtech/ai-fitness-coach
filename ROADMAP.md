@@ -4,10 +4,10 @@
 - [x] Establish the approved four-section reference in design/baseline.
 - [x] Prototype sports-only GLBs, multilingual lookup, local file processing and MCP staging.
 - [x] Select a logo and complete vector, icon and accessibility specifications.
-- [ ] Port the selected four screens to production components and replace sample state.
-- [ ] Implement identity, private storage, domain tables, backup and restore.
+- [x] Port the selected four screens to production components and replace sample state.
+- [ ] Extend live identity and storage with normalized reference catalogs, backup and restore.
 - [ ] Rehearse private migration and reconcile records.
-- [ ] Enable authenticated chat review, manual entry, amendments and receipts.
+- [x] Enable authenticated chat review, manual entry, amendments and receipts.
 - [ ] Verify PWA installation, offline recovery, reports and privacy gates.
 - [ ] Explore consent-based avatar personalization.
 
@@ -20,4 +20,5 @@
 - Phase 3: manual forms and uploads, private draft extraction, image/record preview, corrections and explicit approval. Optional OAuth MCP tools create_draft, review_draft, approve_revision, get_receipt. Approval binds owner, payload digest and revision. Reject stale approvals. Atomic idempotent commit of records, receipt and audit, then invalidate dashboard queries. Provide JSON import and in-app confirmation if the chat client cannot write. File upload alone never confirms data. Keep original text, sources, estimates and confidence. Store day completion independently from water status and activity unknown/none/logged. Never infer completion. Use food-specific portion conversions and immutable nutrient snapshots. Keep multiple meals per type. Apply effective-dated targets for historical display only.
 - Phase 4: session/week/month maps by primary and supporting sets, PRs for comparable movements, muscle balance, transparent time-since-training estimates, coverage-aware rolling trends and weekly/monthly reports. Treat missing measurements as unknown. Include denominator and date coverage. Add sleep, steps, recovery, restricted medical history and lab records as separate modules with opt-in access. Clinical measurements and model estimates stay distinct.
 - Production exit: device testing, offline conflict and logout tests, two-user isolation, replay and restore test, storage budget, explicit cutover. No dependency on spreadsheet formulas or chat memory after migration.
+
 

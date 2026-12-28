@@ -1,5 +1,7 @@
 # FitAtlas handoff · 2026-12-28
 
+**Live beta** · [Current deployment and remaining gaps](live.md) · [ChatGPT setup](chat-instructions.md). Earlier prototype notes below describe the pre-release baseline.
+
 | Document | Use |
 |---|---|
 | [Product](product.md) | User journeys, screen mapping, acceptance criteria |

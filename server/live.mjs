@@ -1,0 +1,609 @@
+const enc = new TextEncoder()
+const base = (buf) =>
+  btoa(String.fromCharCode(...new Uint8Array(buf)))
+    .replaceAll('+', '-')
+    .replaceAll('/', '_')
+    .replaceAll('=', '')
+const random = () => base(crypto.getRandomValues(new Uint8Array(32)))
+const hash = async (s) =>
+  base(
+    await crypto.subtle.digest(
+      'SHA-256',
+      typeof s === 'string' ? enc.encode(s) : s,
+    ),
+  )
+const json = (x, status = 200, h = {}) =>
+  Response.json(x, { status, headers: { 'Cache-Control': 'no-store', ...h } })
+function check(ok, msg = 'Invalid input', status = 400) {
+  if (!ok) throw json({ error: msg }, status)
+}
+const idOK = (s) => typeof s === 'string' && /^[a-z0-9-]{16,64}$/i.test(s)
+const fields = {
+  workout:
+    'name minutes kcal avgHR maxHR cardioLoad zoneMinutes light moderate vigorous peak exercises device end',
+  meal: 'name mealType portion grams kcal protein carbs fat fiber sugar sodium brand estimated foodId version',
+  water: 'ml',
+  body: 'kg bmi fatPercent muscleKg waterPercent visceral bmr boneKg proteinPercent age score device',
+  goals: 'sets kcal ml protein fiber kg',
+  day: 'status',
+  activity: 'name minutes steps km kcal device avgHR maxHR',
+}
+const numeric =
+  'minutes kcal avgHR maxHR cardioLoad zoneMinutes light moderate vigorous peak grams protein carbs fat fiber sugar sodium ml kg bmi fatPercent muscleKg waterPercent visceral bmr boneKg proteinPercent age score sets steps km reps load perSideKg'.split(
+    ' ',
+  )
+const shape = (names) =>
+  Object.fromEntries(
+    names
+      .split(' ')
+      .map((k) => [
+        k,
+        numeric.includes(k)
+          ? { type: 'number', minimum: 0 }
+          : k === 'estimated'
+            ? { type: 'boolean' }
+            : { type: 'string' },
+      ]),
+  )
+const move = {
+  type: 'object',
+  properties: shape(
+    'name sets reps load loadType side primary support notes minutes km',
+  ),
+  required: ['name'],
+  additionalProperties: false,
+}
+const properties = {
+  ...shape('date time timezone notes raw file'),
+  ...shape(Object.values(fields).join(' ')),
+  kind: { enum: Object.keys(fields) },
+  exercises: { type: 'array', items: move },
+}
+const schema = {
+  type: 'object',
+  properties,
+  required: ['date', 'kind'],
+  additionalProperties: false,
+}
+function validate(p) {
+  check(
+    p &&
+      Object.hasOwn(fields, p.kind) &&
+      /^\d{4}-\d\d-\d\d$/.test(p.date) &&
+      !isNaN(Date.parse(p.date)) &&
+      new Date(p.date).toISOString().startsWith(p.date),
+    'Check date and type',
+  )
+  check(!p.time || /^([01]\d|2[0-3]):[0-5]\d$/.test(p.time), 'Use HH:mm')
+  function values(x, props) {
+    check(x && typeof x === 'object' && !Array.isArray(x))
+    for (const [k, v] of Object.entries(x)) {
+      check(Object.hasOwn(props, k), 'Unknown field ' + k)
+      if (k === 'exercises') {
+        check(Array.isArray(v) && v.length <= 150)
+        for (const m of v) {
+          values(m, move.properties)
+          check(m.name?.trim(), 'Exercise name required')
+        }
+      } else if (numeric.includes(k))
+        check(
+          Number.isFinite(v) &&
+            v >= 0 &&
+            v < 1e7 &&
+            (!['sets', 'reps'].includes(k) || Number.isInteger(v)),
+          'Check ' + k,
+        )
+      else
+        check(
+          k === 'estimated'
+            ? typeof v === 'boolean'
+            : typeof v === 'string' && v.length <= 5000,
+          'Check ' + k,
+        )
+    }
+  }
+  values(
+    p,
+    Object.fromEntries(
+      ('kind date time timezone notes raw file ' + fields[p.kind])
+        .split(' ')
+        .map((k) => [k, true]),
+    ),
+  )
+  check(JSON.stringify(p).length < 22000, 'Record too large')
+  if (['workout', 'meal', 'activity'].includes(p.kind))
+    check(p.name?.trim(), 'Name required')
+  if (p.kind === 'workout') check(p.exercises?.length, 'Add exercises first')
+  if (p.kind === 'water') check(p.ml > 0, 'Enter ml')
+  if (p.kind === 'body') check(p.kg > 0, 'Enter weight')
+  if (p.kind === 'goals')
+    check(
+      fields.goals.split(' ').some((k) => p[k] > 0),
+      'Enter at least one target',
+    )
+  if (p.kind === 'day')
+    check(['Complete', 'Partial', 'No activity'].includes(p.status))
+}
+const callbacks = (s) =>
+  typeof s === 'string' &&
+  /^https:\/\/chatgpt\.com\/(connector_platform_oauth_redirect|connector\/oauth\/[a-zA-Z0-9_-]+)$/.test(
+    s,
+  )
+const rows =
+  'SELECT id,rev,state,payload,source,updated FROM fa_log a WHERE owner=? AND rev=(SELECT MAX(rev) FROM fa_log b WHERE b.owner=a.owner AND b.id=a.id)'
+const decode = (r) => ({ ...r, payload: JSON.parse(r.payload) })
+const tools = [
+  {
+    name: 'save_draft',
+    description:
+      'Only after user permission to stage. Saves a private draft, never publishes. Stable UUID, revision 0 for new, current revision for changes. Use local YYYY-MM-DD and HH:mm. Workout name and exercises required. Split different loads into separate rows. Primary and support are comma-separated Chest, Back, Arms, Shoulders, Core, Quads, Glutes, Hamstrings, Calves, Forearms. Load in kg, specify loadType. Meal name and total nutrients for consumed portion. Water in ml, body in kg. Omit unknowns. Show full movement and equipment review before asking user to approve inside FitAtlas.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        id: { type: 'string' },
+        revision: { type: 'integer' },
+        payload: schema,
+      },
+      required: ['id', 'revision', 'payload'],
+      additionalProperties: false,
+    },
+    annotations: {
+      readOnlyHint: false,
+      destructiveHint: false,
+      openWorldHint: false,
+    },
+  },
+  {
+    name: 'review_draft',
+    description: 'Read current record and exact approval status by ID.',
+    inputSchema: {
+      type: 'object',
+      properties: { id: { type: 'string' } },
+      required: ['id'],
+      additionalProperties: false,
+    },
+    annotations: { readOnlyHint: true, openWorldHint: false },
+  },
+  {
+    name: 'read_day',
+    description: 'Read approved records for one date, YYYY-MM-DD.',
+    inputSchema: {
+      type: 'object',
+      properties: { date: { type: 'string' } },
+      required: ['date'],
+      additionalProperties: false,
+    },
+    annotations: { readOnlyHint: true, openWorldHint: false },
+  },
+]
+export default {
+  async fetch(req, env) {
+    try {
+      return await route(req, env)
+    } catch (e) {
+      return e instanceof Response ? e : json({ error: 'Request failed' }, 500)
+    }
+  },
+}
+async function route(req, env) {
+  const url = new URL(req.url),
+    { origin, pathname: path } = url,
+    resource = origin + '/mcp',
+    post = req.method === 'POST',
+    db = env.DB
+  const q = (s, ...a) => db.prepare(s).bind(...a),
+    now = Date.now(),
+    ttl = 86400000
+  const read = async () => {
+    check(+req.headers.get('Content-Length') <= 90000)
+    const t = await req.text()
+    check(t.length <= 90000)
+    try {
+      return JSON.parse(t)
+    } catch {
+      throw json({ error: 'Invalid JSON' }, 400)
+    }
+  }
+  const save = async (owner, kind, life, data = {}) => {
+    const token = random()
+    await q(
+      'INSERT INTO fa_sessions VALUES(?,?,?,?,?)',
+      await hash(token),
+      owner,
+      kind,
+      now + life,
+      JSON.stringify(data),
+    ).run()
+    return token
+  }
+  const lookup = async (token, kind, consume = false) =>
+    token &&
+    q(
+      (consume ? 'DELETE FROM' : 'SELECT * FROM') +
+        ' fa_sessions WHERE token=? AND kind=? AND expires>?' +
+        (consume ? ' RETURNING *' : ''),
+      await hash(token),
+      kind,
+      now,
+    ).first()
+  const scope = 'records:read drafts:write'
+  if (path.startsWith('/.well-known/oauth-protected-resource'))
+    return json({
+      resource,
+      authorization_servers: [origin],
+      scopes_supported: scope.split(' '),
+      bearer_methods_supported: ['header'],
+    })
+  if (
+    [
+      '/\.well-known/oauth-authorization-server',
+      '/.well-known/openid-configuration',
+    ].includes(path)
+  )
+    return json({
+      issuer: origin,
+      authorization_endpoint: origin + '/authorize',
+      registration_endpoint: origin + '/register',
+      token_endpoint: origin + '/token',
+      response_types_supported: ['code'],
+      grant_types_supported: ['authorization_code', 'refresh_token'],
+      code_challenge_methods_supported: ['S256'],
+      token_endpoint_auth_methods_supported: ['none'],
+      authorization_response_iss_parameter_supported: true,
+      scopes_supported: scope.split(' '),
+    })
+  if (path === '/register' && post) {
+    const x = await read()
+    check(
+      Array.isArray(x.redirect_uris) &&
+        x.redirect_uris.length > 0 &&
+        x.redirect_uris.length <= 8 &&
+        x.redirect_uris.every(callbacks),
+      'ChatGPT callback required',
+    )
+    const client_id = await save('client', 'client', 365 * ttl, {
+      uris: x.redirect_uris,
+    })
+    return json(
+      {
+        client_id,
+        redirect_uris: x.redirect_uris,
+        client_name: 'ChatGPT',
+        grant_types: ['authorization_code', 'refresh_token'],
+        response_types: ['code'],
+        token_endpoint_auth_method: 'none',
+      },
+      201,
+    )
+  }
+  if (path === '/token' && post) {
+    const a = Object.fromEntries(new URLSearchParams(await req.text())),
+      refresh = a.grant_type === 'refresh_token'
+    check(
+      refresh || a.grant_type === 'authorization_code',
+      'unsupported_grant_type',
+    )
+    const rec = await lookup(
+      refresh ? a.refresh_token : a.code,
+      refresh ? 'refresh' : 'code',
+      true,
+    )
+    check(rec, 'invalid_grant')
+    const d = JSON.parse(rec.data)
+    check(
+      a.client_id === d.client_id &&
+        (!a.resource || a.resource === resource) &&
+        d.resource === resource &&
+        (refresh ||
+          (a.redirect_uri === d.redirect_uri &&
+            a.code_verifier &&
+            (await hash(a.code_verifier)) === d.code_challenge)),
+      'invalid_grant',
+    )
+    return json({
+      token_type: 'Bearer',
+      access_token: await save(rec.owner, 'access', 3600000, d),
+      expires_in: 3600,
+      refresh_token: await save(rec.owner, 'refresh', 30 * ttl, d),
+      scope,
+    })
+  }
+  const mcp = path === '/mcp'
+  if (!path.startsWith('/api/') && !mcp) {
+    const res = await env.ASSETS.fetch(
+      path === '/authorize' ? new Request(origin + '/') : req,
+    )
+    const h = new Headers(res.headers)
+    h.set('X-Robots-Tag', 'noindex')
+    h.set('Referrer-Policy', 'no-referrer')
+    h.set('X-Content-Type-Options', 'nosniff')
+    h.set(
+      'Content-Security-Policy',
+      "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; object-src 'none'",
+    )
+    return new Response(res.body, { status: res.status, headers: h })
+  }
+  if (post && !mcp)
+    check(
+      req.headers.get('origin') === origin &&
+        req.headers.get('x-fitatlas') === '1',
+      'Bad origin',
+      403,
+    )
+  if (mcp && req.headers.has('origin'))
+    check(
+      [origin, 'https://chatgpt.com'].includes(req.headers.get('origin')),
+      'Bad origin',
+      403,
+    )
+  const cookie = (v, life) => ({
+    'Set-Cookie':
+      '__Host-fit=' +
+      v +
+      '; HttpOnly; Secure; Path=/; SameSite=Lax; Max-Age=' +
+      life,
+  })
+  if (path === '/api/login' && post) {
+    const { key, create } = await read()
+    check(
+      typeof key === 'string' && /^[A-Za-z0-9_-]{43}$/.test(key),
+      'Check your key',
+    )
+    const owner = await hash('fit:' + key)
+    if (create)
+      await q(
+        "INSERT OR IGNORE INTO fa_sessions VALUES(?,?,'account',?,?)",
+        owner,
+        owner,
+        8640000000000000,
+        '{}',
+      ).run()
+    check(
+      await q(
+        "SELECT 1 FROM fa_sessions WHERE token=? AND kind='account'",
+        owner,
+      ).first(),
+      'Unknown key',
+      401,
+    )
+    return json(
+      { ok: true },
+      200,
+      cookie(await save(owner, 'browser', 30 * ttl), 2592000),
+    )
+  }
+  const token = mcp
+    ? req.headers.get('authorization')?.match(/^Bearer (.+)$/i)?.[1]
+    : req.headers.get('cookie')?.match(/(?:^|; )__Host-fit=([^;]+)/)?.[1]
+  const auth = await lookup(token, mcp ? 'access' : 'browser')
+  if (!auth || (mcp && JSON.parse(auth.data).resource !== resource))
+    return json(
+      { error: 'Sign in required' },
+      401,
+      mcp
+        ? {
+            'WWW-Authenticate':
+              'Bearer resource_metadata="' +
+              origin +
+              '/.well-known/oauth-protected-resource/mcp", scope="' +
+              scope +
+              '"',
+          }
+        : {},
+    )
+  const owner = auth.owner
+  const latest = async (id) => {
+    check(idOK(id))
+    const r = await q(rows + ' AND id=?', owner, id).first()
+    check(r, 'Record not found', 404)
+    return decode(r)
+  }
+  const list = async (date) => {
+    const r = await q(
+      rows.replace('WHERE b.owner', "WHERE b.state != 'draft' AND b.owner") +
+        " AND state='approved'" +
+        (date ? " AND json_extract(payload,'$.date')=?" : '') +
+        ' ORDER BY updated DESC',
+      owner,
+      ...(date ? [date] : []),
+    ).all()
+    return r.results.map(decode)
+  }
+  async function write({ id, revision, payload }, state) {
+    check(idOK(id) && Number.isInteger(revision) && revision >= 0)
+    validate(payload)
+    if (payload.file)
+      check(
+        idOK(payload.file) &&
+          (await q(
+            'SELECT 1 FROM fa_files WHERE owner=? AND id=?',
+            owner,
+            payload.file,
+          ).first()),
+        'Missing attachment',
+      )
+    const source = mcp ? 'ChatGPT' : 'Web',
+      data = JSON.stringify(payload)
+    const result = await q(
+      'INSERT INTO fa_log SELECT ?,?,?,?,?,?,? WHERE ?=(SELECT coalesce(max(rev),0) FROM fa_log WHERE owner=? AND id=?)',
+      owner,
+      id,
+      revision + 1,
+      state,
+      data,
+      source,
+      now,
+      revision,
+      owner,
+      id,
+    ).run()
+    const current = await latest(id)
+    check(
+      (result.meta.changes || current.rev === revision + 1) &&
+        current.state === state &&
+        JSON.stringify(current.payload) === data,
+      'Revision changed. Refresh and review.',
+      409,
+    )
+    return current
+  }
+  if (mcp) {
+    if (!post)
+      return new Response(null, { status: 405, headers: { Allow: 'POST' } })
+    const { id, method, params } = await read(),
+      respond = (result) => json({ jsonrpc: '2.0', id, result })
+    if (id === undefined) return new Response(null, { status: 202 })
+    if (method === 'initialize')
+      return respond({
+        protocolVersion: ['2025-03-26', '2025-06-18', '2025-11-25'].includes(
+          params?.protocolVersion,
+        )
+          ? params.protocolVersion
+          : '2025-11-25',
+        capabilities: { tools: {} },
+        serverInfo: { name: 'FitAtlas', version: '1.0.0' },
+        instructions:
+          'Preserve source language, local time, units and uncertainties. Ask before staging. Display a visual for workouts. Only approval in FitAtlas changes metrics. Never report a draft as saved to the dashboard.',
+      })
+    if (method === 'ping') return respond({})
+    if (method === 'tools/list') return respond({ tools })
+    if (method === 'tools/call') {
+      try {
+        const a = params.arguments || {}
+        let result
+        if (params.name === 'save_draft')
+          result = {
+            ...(await write(a, 'draft')),
+            reviewUrl: origin + '/#inbox',
+          }
+        else if (params.name === 'review_draft') result = await latest(a.id)
+        else {
+          check(params.name === 'read_day' && /^\d{4}-\d\d-\d\d$/.test(a.date))
+          result = await list(a.date)
+        }
+        return respond({
+          content: [{ type: 'text', text: JSON.stringify(result) }],
+        })
+      } catch (e) {
+        if (!(e instanceof Response)) throw e
+        return respond({
+          isError: true,
+          content: [{ type: 'text', text: await e.text() }],
+        })
+      }
+    }
+    return json({
+      jsonrpc: '2.0',
+      id,
+      error: { code: -32601, message: 'Method not found' },
+    })
+  }
+  if (path === '/api/data')
+    return json({
+      records: await list(),
+      drafts: (
+        await q(rows + " AND state='draft' ORDER BY updated DESC", owner).all()
+      ).results.map(decode),
+    })
+  if (path === '/api/file' && !post) {
+    const id = url.searchParams.get('id')
+    check(idOK(id))
+    const f = await env.STORE.get(owner + '/' + id)
+    check(f, 'Missing', 404)
+    return new Response(f.body, {
+      headers: {
+        'Content-Disposition':
+          'attachment; filename="FitAtlas.' +
+          (f.httpMetadata.contentType === 'image/webp' ? 'webp' : 'pdf') +
+          '"',
+        'Content-Type': f.httpMetadata.contentType,
+        'X-Content-Type-Options': 'nosniff',
+        'Cache-Control': 'private,no-store',
+      },
+    })
+  }
+  check(post, 'POST required', 405)
+  if (path === '/api/logout') {
+    await q('DELETE FROM fa_sessions WHERE token=?', await hash(token)).run()
+    return json({}, 200, cookie('', 0))
+  }
+  if (path === '/api/revoke') {
+    await q(
+      "DELETE FROM fa_sessions WHERE owner=? AND kind IN ('access','refresh','code')",
+      owner,
+    ).run()
+    return json({})
+  }
+  if (path === '/api/consent') {
+    const a = await read(),
+      client = await lookup(a.client_id, 'client')
+    check(
+      client &&
+        JSON.parse(client.data).uris.includes(a.redirect_uri) &&
+        callbacks(a.redirect_uri) &&
+        a.response_type === 'code' &&
+        a.code_challenge_method === 'S256' &&
+        /^[\w-]{43}$/.test(a.code_challenge) &&
+        (!a.resource || a.resource === resource),
+      'Invalid authorization request',
+    )
+    const dest = new URL(a.redirect_uri)
+    dest.searchParams.set(
+      'code',
+      await save(owner, 'code', 120000, { ...a, resource }),
+    )
+    dest.searchParams.set('iss', origin)
+    if (a.state) dest.searchParams.set('state', a.state)
+    return json({ url: dest.href })
+  }
+  if (path === '/api/upload') {
+    const n = Number(req.headers.get('content-length'))
+    check(n > 0 && n <= 8 * 1024 * 1024, '8 MiB upload limit')
+    const total = await q(
+      'SELECT SUM(bytes) n FROM fa_files WHERE owner=?',
+      owner,
+    ).first()
+    check(total.n + n <= 256 * 1024 * 1024, 'Storage limit reached')
+    const buf = await req.arrayBuffer(),
+      head = new TextDecoder().decode(buf.slice(0, 12)),
+      mime = head.startsWith('%PDF-')
+        ? 'application/pdf'
+        : head.startsWith('RIFF') && head.endsWith('WEBP')
+          ? 'image/webp'
+          : null
+    check(mime && buf.byteLength === n, 'Use PDF or WebP')
+    const id = crypto.randomUUID()
+    await env.STORE.put(owner + '/' + id, buf, {
+      httpMetadata: { contentType: mime },
+    })
+    await q(
+      'INSERT INTO fa_files VALUES(?,?,?,?,?,?)',
+      owner,
+      id,
+      n,
+      mime,
+      await hash(buf),
+      now,
+    ).run()
+    return json({ id })
+  }
+  if (path === '/api/confirm')
+    return json(await write(await read(), 'approved'))
+  if (path === '/api/discard') {
+    const a = await read(),
+      r = await latest(a.id)
+    check(r.state === 'draft' && r.rev === a.revision, 'Reload first', 409)
+    const old = await q(
+      "SELECT payload FROM fa_log WHERE owner=? AND id=? AND state='approved' ORDER BY rev DESC LIMIT 1",
+      owner,
+      a.id,
+    ).first()
+    return json(
+      await write(
+        { ...a, payload: old ? JSON.parse(old.payload) : r.payload },
+        old ? 'approved' : 'discarded',
+      ),
+    )
+  }
+  return json({ error: 'Unknown endpoint' }, 404)
+}

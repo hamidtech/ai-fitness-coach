@@ -1,0 +1,5 @@
+CREATE TABLE IF NOT EXISTS fa_sessions (token TEXT PRIMARY KEY, owner TEXT NOT NULL, kind TEXT NOT NULL, expires INTEGER NOT NULL, data TEXT);
+CREATE INDEX IF NOT EXISTS fa_owner ON fa_sessions(owner,kind);
+CREATE TABLE IF NOT EXISTS fa_log (owner TEXT NOT NULL, id TEXT NOT NULL, rev INTEGER NOT NULL, state TEXT NOT NULL, payload TEXT NOT NULL, source TEXT NOT NULL, updated INTEGER NOT NULL, PRIMARY KEY(owner,id,rev));
+CREATE INDEX IF NOT EXISTS fa_dates ON fa_log(owner,state,updated);
+CREATE TABLE IF NOT EXISTS fa_files(owner TEXT NOT NULL, id TEXT NOT NULL, bytes INTEGER NOT NULL, mime TEXT NOT NULL, digest TEXT NOT NULL, created INTEGER NOT NULL,PRIMARY KEY(owner,id));

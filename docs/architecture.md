@@ -1,5 +1,7 @@
 # Architecture and status
 
+**Live beta** · [Current deployment and remaining gaps](live.md) · [ChatGPT setup](chat-instructions.md). Earlier prototype notes below describe the pre-release baseline.
+
 ## Current boundaries
 
 - Cloudflare Worker fitatlas-designs serves public, synthetic HTML. No user login or health writes. The preview loads Three.js and an external model from a CDN on demand. Use the optimized, attributed sports-only assets in production.

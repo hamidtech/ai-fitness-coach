@@ -6,3 +6,6 @@ dist/
 private/
 public/*.glb
 public/notices.txt
+
+public/*.glb.*
+

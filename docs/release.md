@@ -1,5 +1,7 @@
 # Verification and recovery
 
+**Live beta** · [Current deployment and remaining gaps](live.md) · [ChatGPT setup](chat-instructions.md). Earlier prototype notes below describe the pre-release baseline.
+
 The approved design snapshot is [design/baseline/index.html](../design/baseline/index.html) at SHA-256 f9a919cbd288ce9aa6d38f3115a41778c1335c7a6574415c6190b9444f07a781. Its original URL is https://fitatlas-designs.hamid1375jamali.workers.dev/#overview. The Worker supplies noindex and no-store headers. The URL is public.
 
 ## Local review
