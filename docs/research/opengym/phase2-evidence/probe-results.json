@@ -1,0 +1,333 @@
+{
+  "source": "1160bc003c7f568482331a089dcba18e6a472036",
+  "node": "v24.24.0",
+  "timezone": "Asia/Tehran",
+  "now": 1798558200000,
+  "tests": [
+    {
+      "id": "C01",
+      "domain": "catalogue",
+      "desc": "canonical vs alias count",
+      "status": "PASS",
+      "observed": {
+        "canonical": 5632,
+        "alias": 922,
+        "enumerable": 5632,
+        "allOwn": 6554
+      }
+    },
+    {
+      "id": "C02",
+      "domain": "catalogue",
+      "desc": "all drawing alias targets exist and resolve by identity",
+      "status": "PASS",
+      "observed": 922
+    },
+    {
+      "id": "C03",
+      "domain": "catalogue",
+      "desc": "unknown prototype keys rejected by log resolver",
+      "status": "PASS",
+      "observed": "3 denied"
+    },
+    {
+      "id": "W01",
+      "domain": "sets",
+      "desc": "legacy warmup flag and explicit work precedence",
+      "status": "PASS",
+      "observed": [
+        "legacy true",
+        "explicit work false"
+      ]
+    },
+    {
+      "id": "W02",
+      "domain": "sets",
+      "desc": "only completed normal rows contribute",
+      "status": "PASS",
+      "observed": [
+        80,
+        0
+      ]
+    },
+    {
+      "id": "W03",
+      "domain": "sets",
+      "desc": "half-completed unilateral row not counted as two completed limbs",
+      "status": "PASS",
+      "observed": 80
+    },
+    {
+      "id": "W04",
+      "domain": "sets",
+      "desc": "cluster grouping preserves total repetitions",
+      "status": "PASS",
+      "observed": [
+        4,
+        4,
+        3
+      ]
+    },
+    {
+      "id": "W05",
+      "domain": "finish",
+      "desc": "unchecked-only movement dropped; target and note retained",
+      "status": "PASS",
+      "observed": {
+        "retained": 1,
+        "note": "synthetic"
+      }
+    },
+    {
+      "id": "P01",
+      "domain": "progression",
+      "desc": "linear clean completed targets raise standard load",
+      "status": "PASS",
+      "observed": {
+        "kind": "up",
+        "weight": 32.5
+      }
+    },
+    {
+      "id": "P02",
+      "domain": "progression",
+      "desc": "assistance moves in reverse direction",
+      "status": "PASS",
+      "observed": {
+        "kind": "up",
+        "weight": 27.5
+      }
+    },
+    {
+      "id": "P03",
+      "domain": "progression",
+      "desc": "off returns off, not an automatic increase",
+      "status": "PASS",
+      "observed": {
+        "policy": "off",
+        "kind": "off"
+      }
+    },
+    {
+      "id": "M01",
+      "domain": "metrics",
+      "desc": "Epley single-rep special case and rep cap",
+      "status": "PASS",
+      "observed": [
+        60,
+        80,
+        null
+      ]
+    },
+    {
+      "id": "M02",
+      "domain": "metrics",
+      "desc": "strength map recency plateau and 28-day half-life floor",
+      "status": "PASS",
+      "observed": {
+        "region": "front-delts",
+        "day0": 1,
+        "day14": 1,
+        "day42": 0.5
+      }
+    },
+    {
+      "id": "M03",
+      "domain": "metrics",
+      "desc": "zero workouts produce zero fatigue and no trained region",
+      "status": "PASS",
+      "observed": {
+        "regions": 21,
+        "fatigue": 0,
+        "strengthFloor": 0.5
+      }
+    },
+    {
+      "id": "M04",
+      "domain": "metrics",
+      "desc": "fatigue no new exercise decays over 7 days",
+      "status": "PASS",
+      "observed": {
+        "maxNow": 0.13385244262685525,
+        "maxAfter7d": 0.0029583230233586333
+      }
+    },
+    {
+      "id": "L01",
+      "domain": "log",
+      "desc": "valid input creates a synthetic workout, no profile write until append",
+      "status": "PASS",
+      "observed": {
+        "entries": 1,
+        "rows": 2
+      }
+    },
+    {
+      "id": "L02",
+      "domain": "log",
+      "desc": "same request id not duplicated even with allowDuplicate",
+      "status": "PASS",
+      "observed": {
+        "first": true,
+        "retry": "duplicate",
+        "count": 1
+      }
+    },
+    {
+      "id": "L03",
+      "domain": "log",
+      "desc": "future date rejected",
+      "status": "PASS",
+      "observed": [
+        {
+          "field": "date",
+          "problem": "is in the future"
+        }
+      ]
+    },
+    {
+      "id": "L04",
+      "domain": "log",
+      "desc": "reps and durations cannot mix in entry",
+      "status": "PASS",
+      "observed": [
+        {
+          "field": "exercises[0].sets",
+          "problem": "every set is reps or every set is seconds, not a mix"
+        }
+      ]
+    },
+    {
+      "id": "L05",
+      "domain": "log",
+      "desc": "future or invalid reps, weight boundaries rejected",
+      "status": "PASS",
+      "observed": [
+        "exercises[0].sets[0]",
+        "exercises[0].sets[1]"
+      ]
+    },
+    {
+      "id": "S01",
+      "domain": "sync",
+      "desc": "newer per-field stamp wins rather than whole object",
+      "status": "PASS",
+      "observed": {
+        "name": "A",
+        "note": "B"
+      }
+    },
+    {
+      "id": "S02",
+      "domain": "sync",
+      "desc": "stamped deletion resists stale copy",
+      "status": "PASS",
+      "observed": {
+        "afterMerge": 0,
+        "deleted": {
+          "test-w": 20
+        }
+      }
+    },
+    {
+      "id": "S03",
+      "domain": "sync",
+      "desc": "weight conversion roundtrip",
+      "status": "PASS",
+      "observed": {
+        "lb": 220.4623,
+        "kg": 100
+      }
+    },
+    {
+      "id": "B01",
+      "domain": "weigh-in",
+      "desc": "first average last modes",
+      "status": "PASS",
+      "observed": [
+        80,
+        81,
+        82
+      ]
+    },
+    {
+      "id": "B02",
+      "domain": "weigh-in",
+      "desc": "two times in one day preserved",
+      "status": "PASS",
+      "observed": {
+        "days": 1,
+        "readings": 2
+      }
+    },
+    {
+      "id": "H01",
+      "domain": "health adapter",
+      "desc": "invalid session time cannot export",
+      "status": "PASS",
+      "observed": null
+    },
+    {
+      "id": "H02",
+      "domain": "health adapter",
+      "desc": "write then unchanged retry is idempotent",
+      "status": "PASS",
+      "observed": [
+        1,
+        0
+      ]
+    },
+    {
+      "id": "H03",
+      "domain": "health adapter",
+      "desc": "temporary omission not removal; explicit tombstone removes",
+      "status": "PASS",
+      "observed": {
+        "omission": [],
+        "deleted": [
+          "opengym-w-x"
+        ]
+      }
+    },
+    {
+      "id": "H04",
+      "domain": "health adapter",
+      "desc": "legacy and additional reading record IDs distinct",
+      "status": "PASS",
+      "observed": [
+        "opengym-bw-2026-12-29",
+        "opengym-bw-2026-12-29-a"
+      ]
+    },
+    {
+      "id": "H05",
+      "domain": "health adapter",
+      "desc": "health weigh-in import repeated source does not duplicate",
+      "status": "PASS",
+      "observed": [
+        [
+          "2026-12-29"
+        ],
+        []
+      ]
+    },
+    {
+      "id": "I01",
+      "domain": "import",
+      "desc": "CSV quoting preserves comma within field",
+      "status": "PASS",
+      "observed": [
+        [
+          "name",
+          "note"
+        ],
+        [
+          "Bench, variant",
+          "test, sample"
+        ]
+      ]
+    }
+  ],
+  "passed": 31,
+  "failed": 0
+}

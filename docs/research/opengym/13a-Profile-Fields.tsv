@@ -1,0 +1,310 @@
+key	DEF_default_literal_or_expression	line_in_store/useStore.js	heuristic_occurrences	sample_source_paths
+unit	'kg'	96	172	views/Measurements.jsx; views/CoachChat.jsx; views/Settings.jsx; views/Stats.jsx; views/Tools.jsx; views/Workout.jsx
+restSec	90	96	30	views/Settings.jsx; views/Workout.jsx; views/FocusView.jsx; components/WorkoutSettingsSheet.jsx; components/Tour.jsx; lib/watch-sync.ts
+restPauseSec	15	96	6	views/Settings.jsx; views/Workout.jsx; views/FocusView.jsx; lib/duration.js
+sound	true	96	13	views/Settings.jsx; views/Workout.jsx; components/WorkoutSettingsSheet.jsx; store/useUI.js
+soundOnSilent	false	96	5	App.jsx; views/Settings.jsx; store/useUI.js
+vibrateOnSilent	false	96	5	App.jsx; views/Settings.jsx; store/useUI.js
+timerFlash	false	96	6	views/Settings.jsx; components/WorkoutSettingsSheet.jsx; store/useUI.js
+timedSetOvertime	false	96	3	views/Settings.jsx; store/useUI.js
+keepAwake	true	96	5	views/Settings.jsx; components/WorkoutSettingsSheet.jsx; lib/wakelock.js
+lang	'en'	96	7	views/Settings.jsx; views/MyTrainer.jsx; lib/default-lang.js; store/useStore.js
+theme	'dark'	100	8	App.jsx; views/Settings.jsx
+accent	'lime'	100	9	views/Settings.jsx; lib/accent.js; lib/shared-items.js; store/useStore.js
+body	'male'	100	18	views/Settings.jsx; views/Stats.jsx; views/Workout.jsx; views/Plan.jsx; views/Home.jsx; views/RoutineEdit.jsx
+targetW	null	100	25	sheets.jsx; views/Stats.jsx; views/Home.jsx; lib/coach-insights.js; lib/widgets.js; lib/units.js
+rateGoal	null	102	11	components/WeightRate.jsx; lib/units.js; lib/bodyweight.js
+bodyweight	[]	103	91	views/Stats.jsx; views/Home.jsx; components/Wrapped.jsx; components/Challenges.jsx; components/WeightRate.jsx; components/Tour.jsx
+routines	[]	103	210	sheets.jsx; views/Journal.jsx; views/CoachChat.jsx; views/Library.jsx; views/Workout.jsx; views/Plan.jsx
+week	{}	103	65	sheets.jsx; views/Settings.jsx; views/Plan.jsx; components/RecoveryHint.jsx; components/Tour.jsx; types/library.ts
+dayPlan	{}	103	45	views/Plan.jsx; views/Home.jsx; components/QueueRow.jsx; components/RecoveryHint.jsx; lib/mobile.js; lib/nudge.js
+dayNotes	{}	106	12	sheets.jsx; views/Journal.jsx; views/History.jsx; components/Streak.jsx; lib/day-notes.js; lib/journal.js
+dayForm	{}	110	14	sheets.jsx; App.jsx; components/DailyFormCard.jsx; lib/daily-form.js
+measurements	[]	113	40	views/Measurements.jsx; views/Journal.jsx; views/Stats.jsx; views/Tools.jsx; components/MeasurementsCard.jsx; lib/measurements.js
+measurementEnabled	null	113	7	views/Measurements.jsx; lib/measurements.js
+customMeasurements	[]	113	34	views/Measurements.jsx; lib/measurements.js; lib/checkin-reminder.js; lib/import-csv.js; lib/shared-items.js; lib/export-csv.js
+measureUnit	null	115	4	views/Measurements.jsx; lib/measurements.js
+queue	null	116	45	views/Plan.jsx; views/Home.jsx; components/QueueRow.jsx; components/RecoveryHint.jsx; types/library.ts; lib/programmes.js
+rotation	null	119	104	views/Settings.jsx; views/Plan.jsx; views/Home.jsx; lib/programmes.js; lib/queue.ts; lib/tour.js
+scheduleMode	null	124	16	views/Settings.jsx; views/Plan.jsx; views/Home.jsx; lib/programmes.js; lib/rotation.js
+programmes	{}	128	29	views/Plan.jsx; components/DeloadCard.jsx; lib/programmes.js; lib/exercise-merge.js; lib/coach.js; lib/plan-share.js
+programme	null	128	21	views/Plan.jsx; components/DeloadCard.jsx; lib/programmes.js; lib/coach.js
+exWeights	{}	129	28	sheets.jsx; lib/forgotten-workout.js; lib/watch-sync.ts; lib/exercise-merge.js; lib/units.js; lib/log-workout.ts
+workouts	[]	129	278	sheets.jsx; views/ProgressPhotos.jsx; views/Journal.jsx; views/CoachChat.jsx; views/Library.jsx; views/Stats.jsx
+active	null	129	514	sheets.jsx; App.jsx; views/Settings.jsx; views/Workout.jsx; views/Home.jsx; views/FocusView.jsx
+customEx	[]	129	101	sheets.jsx; views/Library.jsx; components/ExerciseAliases.jsx; components/Tour.jsx; components/MuscleExplorer.jsx; components/SessionBuilder.jsx
+gifSize	'full'	129	14	views/Settings.jsx; views/Workout.jsx; components/WorkoutSettingsSheet.jsx; components/Media.jsx; components/CustomMedia.jsx; store/useStore.js
+heatmapMetric	'time'	131	4	views/Stats.jsx; components/Heatmap.jsx
+volumeWarmups	false	133	5	views/Settings.jsx; components/DailyFormCard.jsx; lib/history/volume.ts
+volumeBodyweight	false	135	5	views/Settings.jsx; components/DailyFormCard.jsx; lib/bw-load.js
+workoutView	'cards'	142	13	sheets.jsx; views/Settings.jsx; views/Workout.jsx; components/WorkoutSettingsSheet.jsx; components/LayoutPick.jsx; components/Tour.jsx
+collapseCompleted	false	145	3	views/Settings.jsx; views/Workout.jsx
+exerciseView	'list'	149	3	views/Library.jsx; components/ExerciseViewToggle.jsx; components/MuscleExplorer.jsx
+wc	{ ...WC_DEFAULT }	153	4	views/Settings.jsx; components/WorkoutSettingsSheet.jsx; lib/workout-controls.js
+hints	{}	156	6	views/Workout.jsx
+reminder	{ on: false, time: '08:00', tz: null, nudge: false, tone: 'friendly' }	162	40	views/Settings.jsx; lib/mobile.js; lib/nudge.js; lib/nudge-check.js; store/useStore.js
+effort	null	162	3	views/Settings.jsx; components/WorkoutSettingsSheet.jsx; lib/history/effort.ts
+autoBackup	false	162	8	views/Settings.jsx; store/useStore.js
+equipProfiles	[]	169	38	sheets.jsx; views/Journal.jsx; views/Settings.jsx; components/MachinePicker.jsx; components/MuscleExplorer.jsx; components/SessionBuilder.jsx
+activeEquipId	null	169	26	sheets.jsx; views/Settings.jsx; components/MuscleExplorer.jsx; components/SessionBuilder.jsx; lib/gym-marker.ts; lib/equipment.js
+equipFilterOn	false	169	7	views/Settings.jsx; components/MuscleExplorer.jsx; components/SessionBuilder.jsx; lib/equipment.js
+exNotes	{}	173	22	sheets.jsx; views/Journal.jsx; lib/exercise-merge.js; lib/journal.js; lib/shared-items.js; lib/history/lookups.ts
+exAliases	{}	173	21	components/ExerciseAliases.jsx; lib/exercise-merge.js; lib/import-choices.js; store/useStore.js
+exShownName	{}	173	6	components/ExerciseAliases.jsx; lib/exercise-aliases.js; store/useStore.js
+favEx	[]	176	11	sheets.jsx; components/SessionBuilder.jsx; lib/exercise-merge.js; lib/favourites.js
+weekStart	1	180	11	views/Settings.jsx; views/Home.jsx; components/Wrapped.jsx; components/Challenges.jsx; components/Streak.jsx; components/DeloadCard.jsx
+wdec	1	183	5	App.jsx; views/Settings.jsx; lib/format.ts
+speedUnit	null	186	4	views/Settings.jsx; lib/speed.js
+barWeights	{}	190	22	sheets.jsx; lib/bar.ts; lib/units.js; lib/ex-unit.js; lib/plates.ts
+plates	{}	200	22	sheets.jsx; lib/units.js; lib/gym-inventory.ts; lib/plates.ts
+loadKind	{}	205	11	sheets.jsx; lib/units.js; lib/dumbbells.ts; lib/plates.ts
+dbLoad	{}	209	12	sheets.jsx; views/Programmes.jsx; lib/units.js; lib/ex-unit.js; lib/dumbbells.ts
+dumbbells	{}	213	15	sheets.jsx; components/SessionBuilder.jsx; lib/units.js; lib/gym-inventory.ts; lib/dumbbells.ts
+stackWeights	{}	216	10	sheets.jsx; lib/gym-inventory.ts; lib/dumbbells.ts
+exUnit	{}	220	13	sheets.jsx; components/Wrapped.jsx; lib/units.js; lib/ex-unit.js; lib/plan-share.js
+gymCards	[]	228	15	views/CheckIn.jsx; components/Nfc.jsx; lib/nfc-tags.js
+lastGymCardId	null	232	8	views/CheckIn.jsx; components/Nfc.jsx
+checkIn	true	236	4	components/Nfc.jsx; lib/modules.js; lib/nfc-tags.js
+showWeightCard	true	240	2	views/Settings.jsx
+weighIn	true	246	5	views/Settings.jsx; views/Home.jsx; lib/watch-sync.ts; store/useStore.js
+connStatus	true	250	3	views/Settings.jsx; components/SyncBanner.jsx
+shareMap	true	253	3	components/ShareWorkout.jsx
+shareHide	[]	256	7	components/ShareWorkout.jsx
+connLocal	true	260	3	views/Settings.jsx; components/SyncBanner.jsx
+startFrom	'plan'	266	2	views/Settings.jsx
+warmupAuto	'off'	269	5	views/Settings.jsx; lib/warmup-ramp.js
+lastFrom	'routine'	273	3	views/Settings.jsx; lib/history/lookups.ts
+progDefault	'linear'	276	3	views/Settings.jsx; lib/progression.ts
+enParens	{}	280	6	App.jsx; views/Settings.jsx; components/LanguageChip.jsx
+enOnly	{}	285	7	App.jsx; views/Settings.jsx; components/LanguageChip.jsx
+logRef	'last'	289	5	views/Settings.jsx; views/Workout.jsx
+balanceTemplate	DEFAULT_TEMPLATE_ID	295	3	views/StructuralBalance.jsx
+balanceOverrides	{}	295	8	views/StructuralBalance.jsx; lib/exercise-merge.js; lib/structuralBalanceTemplates.js; lib/structuralBalance.js
+A	[not in DEF; candidate reference only]		7	views/Workout.jsx; components/Passkeys.jsx; lib/watch-sync.ts; lib/import-apps.js; lib/sync-merge.ts; store/useStore.js
+S	[not in DEF; candidate reference only]		231	sheets.jsx; views/Measurements.jsx; views/ProgressPhotos.jsx; views/CoachIntake.jsx; views/Assistants.jsx; views/Integrations.jsx
+The	[not in DEF; candidate reference only]		3	components/BackupFolderRow.jsx; lib/import-csv.js; store/useStore.js
+_ts	[not in DEF; candidate reference only]		15	lib/log-workout.ts; lib/sync-merge.ts; store/useStore.js
+_wid	[not in DEF; candidate reference only]		7	store/useStore.js
+accentCustom	[not in DEF; candidate reference only]		8	views/Settings.jsx; lib/accent.js; lib/shared-items.js
+action	[not in DEF; candidate reference only]		6	views/Integrations.jsx
+activities	[not in DEF; candidate reference only]		22	views/Stats.jsx; views/Home.jsx; components/Wrapped.jsx; components/RecoveryHint.jsx; components/ActivitySheet.jsx; lib/delete-workouts.js
+activityRecovery	[not in DEF; candidate reference only]		4	views/Stats.jsx; components/RecoveryHint.jsx; lib/activities.js
+activityStreak	[not in DEF; candidate reference only]		6	views/Settings.jsx; views/Home.jsx; lib/activities.js
+advent	[not in DEF; candidate reference only]		4	seasonal/advent-doors.js; lib/advent.js
+afterRest	[not in DEF; candidate reference only]		3	lib/circuit.js
+amrap	[not in DEF; candidate reference only]		3	lib/import-apps.js; lib/training-max.ts; lib/history/labels.ts
+at	[not in DEF; candidate reference only]		23	components/Tempo.jsx; components/TrainerMember.jsx; lib/exercise-time.js; lib/forgotten-workout.js; lib/watch-sync.ts; lib/tempo.js
+autoHolds	[not in DEF; candidate reference only]		4	views/Settings.jsx; lib/watch-sync.ts; lib/auto-holds.js
+autoNextExercise	[not in DEF; candidate reference only]		4	views/Settings.jsx; views/Workout.jsx
+available	[not in DEF; candidate reference only]		4	components/Animations.jsx; lib/anim-packs.js
+avatar	[not in DEF; candidate reference only]		15	views/Community.jsx; lib/avatar.js; lib/media-refs.js
+bandEx	[not in DEF; candidate reference only]		8	sheets.jsx; lib/bands.js; lib/routine-write.ts
+bands	[not in DEF; candidate reference only]		11	sheets.jsx; App.jsx; components/Bands.jsx; lib/import-choices.js; lib/bands.js; lib/import-csv.js
+barDefaults	[not in DEF; candidate reference only]		27	sheets.jsx; lib/gym-marker.ts; lib/bar.ts; lib/units.js; lib/gym-inventory.ts; lib/plates.ts
+barsAt	[not in DEF; candidate reference only]		15	lib/gym-marker.ts; lib/gym-inventory.ts
+bench	[not in DEF; candidate reference only]		6	views/Settings.jsx; components/SessionBuilder.jsx; lib/equipment.js
+birthYear	[not in DEF; candidate reference only]		7	components/StrengthLevel.jsx; lib/watch-sync.ts; lib/strength-level.js; lib/live-tiles.js
+bw	[not in DEF; candidate reference only]		3	components/TypedWorkoutSheet.jsx; lib/typed-workout.js
+bwDaily	[not in DEF; candidate reference only]		6	views/Settings.jsx; lib/weigh-ins.js; lib/sync-merge.ts
+cardioBy	[not in DEF; candidate reference only]		4	lib/distance.js
+cardioGoal	[not in DEF; candidate reference only]		6	lib/lifetime.js; lib/cardio-goals.js
+cardioGoals	[not in DEF; candidate reference only]		5	lib/cardio-goals.js
+challenges	[not in DEF; candidate reference only]		15	components/Challenges.jsx; components/Streak.jsx; lib/challenges.js; lib/levels.js
+challengesFold	[not in DEF; candidate reference only]		3	components/Challenges.jsx
+challengesHidden	[not in DEF; candidate reference only]		6	views/Settings.jsx; components/Challenges.jsx; lib/page-layout.js; lib/challenges.js
+charCodeAt	[not in DEF; candidate reference only]		4	lib/sync-changes.js; lib/sync-legacy.js; lib/fit-export.js; lib/sound-ingest.js
+checkinReminder	[not in DEF; candidate reference only]		5	components/CheckinReminder.jsx; lib/checkin-reminder.js
+checkinShortcut	[not in DEF; candidate reference only]		5	views/Measurements.jsx; components/CheckinReminder.jsx
+classicChime	[not in DEF; candidate reference only]		5	views/Settings.jsx; lib/sound.js; lib/user-sounds.js; lib/rest-sounds.js
+coach	[not in DEF; candidate reference only]		64	views/CoachIntake.jsx; views/CoachChat.jsx; views/Modules.jsx; components/CoachActions.jsx; components/CoachSees.jsx; components/CoachConsentSheet.jsx
+coachLocal	[not in DEF; candidate reference only]		10	views/CoachIntake.jsx; views/Integrations.jsx; views/CoachChat.jsx; views/Settings.jsx; views/Plan.jsx; views/CoachSetup.jsx
+color	[not in DEF; candidate reference only]		3	components/LineChart.jsx
+config	[not in DEF; candidate reference only]		40	App.jsx; views/ProgressPhotos.jsx; views/CoachIntake.jsx; views/Assistants.jsx; views/Integrations.jsx; views/CoachChat.jsx
+const	[not in DEF; candidate reference only]		25	sheets.jsx; views/Settings.jsx; views/settings-pages.js; views/Plan.jsx; components/Modals.jsx; components/WarmupConfig.jsx
+countIn	[not in DEF; candidate reference only]		9	views/FocusView.jsx; components/RestTimer.jsx; lib/live-activity.js; store/useUI.js
+cueLines	[not in DEF; candidate reference only]		9	lib/voice-styles.js
+cueStyle	[not in DEF; candidate reference only]		6	components/VoiceSettings.jsx; lib/voice-styles.js
+cur	[not in DEF; candidate reference only]		4	components/LiveGlance.jsx; components/LiveWidgetSettings.jsx; lib/live-samples.js
+d	[not in DEF; candidate reference only]		7	sheets.jsx; views/Stats.jsx; lib/pyramid.js; lib/per-set.js; lib/trainer-api.js
+dailyForm	[not in DEF; candidate reference only]		10	views/Settings.jsx; components/DailyFormCard.jsx; lib/daily-form.js
+dailyFormWatch	[not in DEF; candidate reference only]		5	views/Settings.jsx; lib/daily-form.js
+day	[not in DEF; candidate reference only]		3	lib/trainer-api.js
+dayPhotos	[not in DEF; candidate reference only]		23	views/ProgressPhotos.jsx; lib/day-photos.js; lib/checkin-reminder.js; lib/media-refs.js
+dayPlanIds	[not in DEF; candidate reference only]		29	components/RecoveryHint.jsx; lib/watch-sync.ts; lib/routine-write.ts; lib/coach.js; lib/day-pick.ts; store/useStore.js
+decimal	[not in DEF; candidate reference only]		3	lib/number-input.js
+deleted	[not in DEF; candidate reference only]		17	lib/watch-sync.ts; lib/sync-merge.ts; lib/health-read.js; lib/health-connect.js
+deloadCycle	[not in DEF; candidate reference only]		11	components/DeloadCard.jsx; lib/deload-cycle.js
+dist	[not in DEF; candidate reference only]		4	lib/typed-workout.js
+distance	[not in DEF; candidate reference only]		6	components/TypedWorkoutSheet.jsx; lib/log-workout.ts
+done	[not in DEF; candidate reference only]		90	sheets.jsx; views/Stats.jsx; views/Workout.jsx; components/TrainerMember.jsx; components/StartSheets.jsx; lib/set-trend.js
+drops	[not in DEF; candidate reference only]		3	sheets.jsx; lib/import-csv.js
+edited	[not in DEF; candidate reference only]		12	types/sync.ts; lib/gym-marker.ts; lib/gym-inventory.ts; lib/sync-merge.ts
+edits	[not in DEF; candidate reference only]		9	lib/watch-sim.js
+entryIndex	[not in DEF; candidate reference only]		4	lib/watch-sim.js
+equipment	[not in DEF; candidate reference only]		4	views/Community.jsx; lib/routine-library.js; lib/session-builder.js; lib/shared-items.js
+error	[not in DEF; candidate reference only]		3	views/Community.jsx
+exFigure	[not in DEF; candidate reference only]		4	views/Settings.jsx; lib/exercises.ts
+exGym	[not in DEF; candidate reference only]		14	sheets.jsx; lib/brand-search.js; lib/gym-split.js
+exMedia	[not in DEF; candidate reference only]		17	lib/ex-media.js; lib/media-sync.js; lib/media-refs.js
+exMerged	[not in DEF; candidate reference only]		12	lib/exercise-merge.js
+export	[not in DEF; candidate reference only]		6	sheets.jsx; views/Plan.jsx; components/ServerSync.jsx; lib/programmes.js; lib/equipment.js; lib/workout-model.ts
+failure	[not in DEF; candidate reference only]		3	lib/coach-context.js; lib/log-workout.ts
+finishedHere	[not in DEF; candidate reference only]		3	lib/watch-sim.js
+flameIcon	[not in DEF; candidate reference only]		7	App.jsx; components/StreakIconPicker.jsx; seasonal/christmas.jsx; lib/streak-icons.js
+formVideoLocal	[not in DEF; candidate reference only]		4	components/SetVideo.jsx; lib/set-videos.js
+freezeIcon	[not in DEF; candidate reference only]		4	App.jsx; components/StreakIconPicker.jsx; lib/streak-icons.js
+from	[not in DEF; candidate reference only]		3	views/Muscles.jsx; views/GymReminder.jsx; components/TabBar.jsx
+function	[not in DEF; candidate reference only]		4	sheets.jsx; views/MyTrainer.jsx; lib/routine-write.ts; lib/device-prefs-sync.js
+gymNotes	[not in DEF; candidate reference only]		15	sheets.jsx; views/Journal.jsx; lib/journal.js
+heightCm	[not in DEF; candidate reference only]		4	views/Tools.jsx
+holdSound	[not in DEF; candidate reference only]		7	views/Settings.jsx; lib/user-sounds.js
+homeMuscleSets	[not in DEF; candidate reference only]		4	views/Settings.jsx; views/Home.jsx
+hr	[not in DEF; candidate reference only]		5	lib/live-tiles.js; lib/heart-rate.js; lib/share-card.js; lib/health-read.js
+icon	[not in DEF; candidate reference only]		5	lib/share-card.js
+icons	[not in DEF; candidate reference only]		7	App.jsx; views/Settings.jsx; components/Glyph.jsx; seasonal/christmas.jsx
+id	[not in DEF; candidate reference only]		26	sheets.jsx; views/GymReminder.jsx; views/Stats.jsx; views/Tools.jsx; components/CircuitPlayer.jsx; components/ShareWorkout.jsx
+ids	[not in DEF; candidate reference only]		3	components/StartSheets.jsx; lib/day-sessions.js
+idx	[not in DEF; candidate reference only]		11	views/GymReminder.jsx; views/Settings.jsx; views/Admin.jsx; views/Community.jsx; components/Wrapped.jsx; lib/nav.js
+if	[not in DEF; candidate reference only]		7	sheets.jsx; views/Login.jsx; lib/watch-sync.ts; lib/routine-write.ts; store/useStore.js
+import	[not in DEF; candidate reference only]		7	components/DevicesSheet.jsx; lib/report.js; lib/device-link-live.js; lib/cardio-goals.js; lib/bw-load.js; lib/finish-workout.ts
+incline	[not in DEF; candidate reference only]		11	lib/log-workout.ts; lib/incline.js; lib/export-csv.js; lib/history/labels.ts
+includes	[not in DEF; candidate reference only]		10	views/Trainer.jsx; lib/import-apps.js; lib/activities.js; lib/import-csv.js; lib/machine-kinds.js; lib/exercises.ts
+indexOf	[not in DEF; candidate reference only]		4	components/ui.jsx; lib/scan.js; lib/number-input.js; lib/progression.ts
+invGym	[not in DEF; candidate reference only]		27	views/Settings.jsx; lib/gym-marker.ts; lib/gym-inventory.ts
+isGuest	[not in DEF; candidate reference only]		3	App.jsx; components/TabBar.jsx; components/SyncBanner.jsx
+items	[not in DEF; candidate reference only]		4	views/Community.jsx
+journalFolders	[not in DEF; candidate reference only]		12	views/Journal.jsx; lib/journal.js
+json	[not in DEF; candidate reference only]		3	lib/mobile.js; store/useStore.js
+k	[not in DEF; candidate reference only]		3	components/CircuitPlayer.jsx; lib/circuit.js
+keyLifts	[not in DEF; candidate reference only]		8	lib/exercise-merge.js; lib/key-lifts.ts
+kind	[not in DEF; candidate reference only]		5	lib/backup-media.js; lib/tour.js; lib/trainer-api.js
+km	[not in DEF; candidate reference only]		14	views/Workout.jsx; lib/distance.js; lib/cardio-goals.js; lib/activities.js; lib/report-print.js; lib/share-card.js
+label	[not in DEF; candidate reference only]		4	views/Tools.jsx; components/LineChart.jsx; lib/share-card.js
+ladders	[not in DEF; candidate reference only]		6	lib/ladders.js
+langAuto	[not in DEF; candidate reference only]		5	views/Settings.jsx; lib/default-lang.js; store/useStore.js
+layout	[not in DEF; candidate reference only]		15	lib/page-layout.js
+layoutAsk	[not in DEF; candidate reference only]		4	components/LayoutPick.jsx; store/useStore.js
+leftoverSeen	[not in DEF; candidate reference only]		4	components/StartSheets.jsx; lib/leftovers.js
+length	[not in DEF; candidate reference only]		16	components/Tour.jsx; lib/sync-changes.js; lib/routine-link.js; lib/sync-legacy.js; lib/import-csv.js; lib/form-insights.js
+level	[not in DEF; candidate reference only]		5	lib/incline.js; lib/export-csv.js; lib/history/labels.ts
+liveLayout	[not in DEF; candidate reference only]		7	components/LiveCard.jsx; components/LiveWidgetSettings.jsx; lib/live-layout.js; lib/live-glance.js
+liveRecords	[not in DEF; candidate reference only]		4	views/Settings.jsx; lib/set-records.js
+liveWidget	[not in DEF; candidate reference only]		17	components/LiveCard.jsx; components/LiveWidgetSettings.jsx; lib/live-layout.js; lib/live-glance.js
+loading	[not in DEF; candidate reference only]		4	views/Community.jsx
+low	[not in DEF; candidate reference only]		3	lib/progression.ts
+m	[not in DEF; candidate reference only]		12	views/Stats.jsx; components/CircuitPlayer.jsx; lib/watch-sync.ts; lib/cardio-goals.js; lib/circuit.js; lib/exercise-history.js
+match	[not in DEF; candidate reference only]		10	lib/card-draw.js; lib/import-csv.js; lib/bug-report.js
+media	[not in DEF; candidate reference only]		9	lib/media-sync.js; lib/set-videos.js; lib/media-refs.js
+mime	[not in DEF; candidate reference only]		7	lib/backup-media.js; lib/media-sniff.js
+min	[not in DEF; candidate reference only]		31	lib/finish-compare.js; lib/distance.js; lib/rest-next.js; lib/challenges.js; lib/typed-workout.js; lib/health-segments.js
+minutes	[not in DEF; candidate reference only]		4	components/TypedWorkoutSheet.jsx; lib/typed-workout.js; lib/log-workout.ts
+mode	[not in DEF; candidate reference only]		11	sheets.jsx; lib/progression.ts; lib/circuit.js; lib/routines.ts
+modules	[not in DEF; candidate reference only]		12	lib/modules.js
+monthlyChallenges	[not in DEF; candidate reference only]		3	views/Settings.jsx; lib/challenges.js
+muscleTargets	[not in DEF; candidate reference only]		10	components/WeeklySets.jsx; lib/muscle-targets.js
+n	[not in DEF; candidate reference only]		6	views/Stats.jsx; lib/import-apps.js; lib/activities.js; lib/report-print.js
+name	[not in DEF; candidate reference only]		29	sheets.jsx; views/Library.jsx; views/Admin.jsx; views/RoutineEdit.jsx; components/AppIconRow.jsx; components/GymHiddenLine.jsx
+newExDefaults	[not in DEF; candidate reference only]		8	components/NewExDefaultsSheet.jsx; lib/history/new-exercise.ts
+next	[not in DEF; candidate reference only]		4	views/Community.jsx; lib/mobile.js
+nextRestSec	[not in DEF; candidate reference only]		5	views/Settings.jsx; views/Workout.jsx
+note	[not in DEF; candidate reference only]		3	lib/set-notes.js; lib/live-tiles.js
+offered	[not in DEF; candidate reference only]		6	lib/anim-packs.js
+oneRmFormula	[not in DEF; candidate reference only]		4	views/Settings.jsx; components/DailyFormCard.jsx; lib/onerm.ts
+openSheet	[not in DEF; candidate reference only]		11	views/CoachChat.jsx; views/AdminCommunity.jsx; views/CoachSetup.jsx; views/Admin.jsx; views/MyTrainer.jsx; views/Trainer.jsx
+packs	[not in DEF; candidate reference only]		13	lib/anim-packs.js
+passkeys	[not in DEF; candidate reference only]		3	components/OidcAccount.jsx; components/Passkeys.jsx
+password	[not in DEF; candidate reference only]		3	components/OidcAccount.jsx; components/Passkeys.jsx
+pending	[not in DEF; candidate reference only]		11	components/CircuitPlayer.jsx; lib/watch-sim.js
+phase	[not in DEF; candidate reference only]		12	components/TrainerSheets.jsx; components/Tempo.jsx; components/TrainerMember.jsx; lib/dumbbells.ts
+points	[not in DEF; candidate reference only]		11	views/Stats.jsx; components/LineChart.jsx
+prefs	[not in DEF; candidate reference only]		13	App.jsx; lib/anim-packs.js; lib/device-prefs-sync.js
+previewStart	[not in DEF; candidate reference only]		3	views/Settings.jsx
+prizes	[not in DEF; candidate reference only]		11	views/Settings.jsx; seasonal/christmas.jsx; seasonal/advent-doors.js; lib/streak-icons.js; lib/app-icon-variants.js; lib/prizes.js
+profileBadges	[not in DEF; candidate reference only]		6	components/Streak.jsx; lib/levels.js
+r	[not in DEF; candidate reference only]		48	sheets.jsx; components/CircuitPlayer.jsx; components/TrainerSheets.jsx; components/TrainerMember.jsx; lib/finish-compare.js; lib/wrapped.js
+ready	[not in DEF; candidate reference only]		14	App.jsx; views/CoachChat.jsx; views/Home.jsx; lib/media-owed.js; lib/use-coach-gate.js; lib/watch-sync.ts
+recap	[not in DEF; candidate reference only]		4	views/Settings.jsx; lib/recap.js
+recapSeen	[not in DEF; candidate reference only]		9	views/Settings.jsx; components/Recap.jsx; lib/page-layout.js; lib/recap-period.ts; lib/recap.js
+recordHints	[not in DEF; candidate reference only]		3	views/Settings.jsx; lib/set-records.js
+recordSound	[not in DEF; candidate reference only]		3	views/Settings.jsx; lib/set-records.js
+recoveryHint	[not in DEF; candidate reference only]		6	views/Settings.jsx; components/RecoveryHint.jsx; lib/recovery-hint.js
+recoveryHintDay	[not in DEF; candidate reference only]		10	components/RecoveryHint.jsx; lib/page-layout.js; lib/recovery-hint.js
+recoverySessions	[not in DEF; candidate reference only]		11	views/Journal.jsx; views/Home.jsx; components/RecoverySheet.jsx; lib/recovery-sessions.js
+recoveryStreak	[not in DEF; candidate reference only]		6	views/Settings.jsx; views/Home.jsx; lib/recovery-sessions.js
+reminderSounds	[not in DEF; candidate reference only]		12	lib/reminder-sounds.js; lib/user-sounds.js
+replace	[not in DEF; candidate reference only]		16	lib/routine-link.js; lib/calculators.js; lib/import-csv.js; lib/api.js; lib/sister-nutrition.js; lib/i18n-core.ts
+reps	[not in DEF; candidate reference only]		22	components/CircuitPlayer.jsx; components/TypedWorkoutSheet.jsx; lib/typed-workout.js; lib/log-workout.ts; lib/import-apps.js; lib/training-max.ts
+resetAt	[not in DEF; candidate reference only]		4	lib/sync-merge.ts; store/useStore.js
+resetIds	[not in DEF; candidate reference only]		6	lib/health-connect.js; store/useStore.js
+restLightScreen	[not in DEF; candidate reference only]		3	views/Settings.jsx; store/useUI.js
+restSound	[not in DEF; candidate reference only]		6	views/Settings.jsx; lib/user-sounds.js; lib/rest-sounds.js
+restSoundByKind	[not in DEF; candidate reference only]		13	views/Settings.jsx; lib/user-sounds.js
+rir	[not in DEF; candidate reference only]		16	sheets.jsx; views/Workout.jsx; components/TypedWorkoutSheet.jsx; lib/watch-sync.ts; lib/effort.ts; lib/typed-workout.js
+role	[not in DEF; candidate reference only]		7	views/Admin.jsx
+rpe	[not in DEF; candidate reference only]		29	sheets.jsx; views/Workout.jsx; components/TypedWorkoutSheet.jsx; lib/watch-sync.ts; lib/effort.ts; lib/typed-workout.js
+run	[not in DEF; candidate reference only]		4	components/CircuitPlayer.jsx; components/CircuitCard.jsx; lib/live-activity.js; store/useCircuit.js
+s	[not in DEF; candidate reference only]		4	lib/plan-share.js
+search	[not in DEF; candidate reference only]		3	lib/import-apps.js; lib/import-csv.js
+seasonal	[not in DEF; candidate reference only]		9	views/Settings.jsx; lib/seasonal.js
+sec	[not in DEF; candidate reference only]		46	sheets.jsx; views/Stats.jsx; lib/finish-compare.js; lib/watch-sync.ts; lib/widget-logger.js; lib/tempo.js
+seconds	[not in DEF; candidate reference only]		8	components/TypedWorkoutSheet.jsx; lib/typed-workout.js; lib/log-workout.ts
+sessionTargets	[not in DEF; candidate reference only]		7	sheets.jsx; lib/forgotten-workout.js; lib/session-targets.js
+setTrend	[not in DEF; candidate reference only]		3	views/Settings.jsx; lib/set-trend.js
+sets	[not in DEF; candidate reference only]		10	sheets.jsx; views/Stats.jsx; lib/per-set.js
+sex	[not in DEF; candidate reference only]		5	components/StrengthLevel.jsx; lib/strength-level.js
+sheets	[not in DEF; candidate reference only]		8	components/Wrapped.jsx; components/Modals.jsx; components/CoachConsentSheet.jsx; lib/tour-offer.js; store/useUI.js
+showRir	[not in DEF; candidate reference only]		3	views/Settings.jsx; components/WorkoutSettingsSheet.jsx; lib/history/effort.ts
+sid	[not in DEF; candidate reference only]		12	lib/watch-sync.ts; lib/watch-sim.js
+side	[not in DEF; candidate reference only]		30	sheets.jsx; views/Workout.jsx; components/StartSheets.jsx; lib/finish-compare.js; lib/muscles.ts; lib/share-full.ts
+sides	[not in DEF; candidate reference only]		121	views/Stats.jsx; views/Workout.jsx; components/TrainerMember.jsx; lib/set-trend.js; lib/forgotten-workout.js; lib/watch-sync.ts
+skipCompleted	[not in DEF; candidate reference only]		4	views/Settings.jsx; views/Workout.jsx
+slice	[not in DEF; candidate reference only]		19	components/ui.jsx; components/Tour.jsx; lib/scan.js; lib/import-apps.js; lib/exercise-copy.ts; lib/import-csv.js
+sounds	[not in DEF; candidate reference only]		33	App.jsx; lib/reminder-sounds.js; lib/user-sounds.js; lib/media-refs.js; lib/voice-clips.js; lib/shared-items.js
+speechPitch	[not in DEF; candidate reference only]		3	lib/speech.js
+speechRate	[not in DEF; candidate reference only]		3	lib/speech.js
+speechRateN	[not in DEF; candidate reference only]		5	lib/speech.js
+speed	[not in DEF; candidate reference only]		19	views/Stats.jsx; lib/finish-compare.js; lib/distance.js; lib/health-segments.js; lib/log-workout.ts; lib/activities.js
+split	[not in DEF; candidate reference only]		10	lib/tempo.js; lib/calculators.js; lib/import-csv.js; lib/number-input.js; lib/dumbbells.ts; lib/barcode.js
+spokenCues	[not in DEF; candidate reference only]		7	views/Settings.jsx; components/CircuitPlayer.jsx; components/VoiceSettings.jsx; lib/spoken-cues.js
+start	[not in DEF; candidate reference only]		3	lib/import-apps.js
+startId	[not in DEF; candidate reference only]		4	lib/watch-sim.js
+startPick	[not in DEF; candidate reference only]		4	views/Settings.jsx; components/TabBar.jsx
+startedHere	[not in DEF; candidate reference only]		7	lib/watch-sim.js
+statsLinksOff	[not in DEF; candidate reference only]		4	lib/page-layout.js
+statsSectionOrder	[not in DEF; candidate reference only]		6	lib/page-layout.js
+status	[not in DEF; candidate reference only]		8	views/Integrations.jsx; components/TrainerMember.jsx; components/CustomMedia.jsx
+streakExcuse	[not in DEF; candidate reference only]		3	components/Streak.jsx; lib/streak-rule.js
+streakRule	[not in DEF; candidate reference only]		7	views/Home.jsx; components/Streak.jsx; lib/streak-rule.js; lib/streak-explain.js; store/useStore.js
+streakRuleAsk	[not in DEF; candidate reference only]		4	views/Home.jsx; components/StreakRule.jsx; store/useStore.js
+streakSeen	[not in DEF; candidate reference only]		9	components/Streak.jsx; types/library.ts; lib/streak.ts
+sync	[not in DEF; candidate reference only]		10	views/NetworkLog.jsx; views/Settings.jsx; components/PasswordAuth.jsx; components/useDeviceLink.js; components/ServerSync.jsx; components/SyncBanner.jsx
+t	[not in DEF; candidate reference only]		5	views/Stats.jsx; lib/pyramid.js; lib/set-records.js; lib/per-set.js
+target	[not in DEF; candidate reference only]		4	sheets.jsx; lib/training-max.ts; lib/progression.ts
+timer	[not in DEF; candidate reference only]		22	views/Workout.jsx; components/LiveCard.jsx; components/RestTimer.jsx; components/LiveWidgetSettings.jsx; lib/watch-sync.ts; lib/phone-workout.js
+toast	[not in DEF; candidate reference only]		58	views/CoachIntake.jsx; views/Assistants.jsx; views/Integrations.jsx; views/GymReminder.jsx; views/CoachChat.jsx; views/Settings.jsx
+top	[not in DEF; candidate reference only]		3	lib/report.js; lib/native-keyboard.js
+tourSandbox	[not in DEF; candidate reference only]		6	views/Workout.jsx; components/Challenges.jsx; components/Streak.jsx; lib/watch-sync.ts; lib/phone-workout.js
+trim	[not in DEF; candidate reference only]		10	lib/bands.js; lib/typed-workout.js; lib/import-apps.js; lib/widget-links.js; lib/gym-places.js; lib/checkin-typed.js
+type	[not in DEF; candidate reference only]		4	lib/import-hevy.js
+u	[not in DEF; candidate reference only]		3	lib/typed-workout.js; lib/import-csv.js
+undone	[not in DEF; candidate reference only]		3	lib/sync-merge.ts
+unitSet	[not in DEF; candidate reference only]		5	lib/sync-merge.ts; store/useStore.js
+update	[not in DEF; candidate reference only]		91	sheets.jsx; views/ProgressPhotos.jsx; views/CoachIntake.jsx; views/StructuralBalance.jsx; views/Journal.jsx; views/CoachChat.jsx
+url	[not in DEF; candidate reference only]		4	components/CoachActions.jsx
+user	[not in DEF; candidate reference only]		42	views/ProgressPhotos.jsx; views/NetworkLog.jsx; views/CoachIntake.jsx; views/Assistants.jsx; views/Integrations.jsx; views/ZeppSettings.jsx
+userId	[not in DEF; candidate reference only]		3	views/Admin.jsx
+value	[not in DEF; candidate reference only]		7	sheets.jsx; lib/share-card.js
+vibrate	[not in DEF; candidate reference only]		13	App.jsx; views/Settings.jsx; components/WorkoutSettingsSheet.jsx; store/useUI.js
+w	[not in DEF; candidate reference only]		88	sheets.jsx; views/Stats.jsx; views/Workout.jsx; components/CircuitPlayer.jsx; components/TrainerSheets.jsx; components/TrainerMember.jsx
+warmup	[not in DEF; candidate reference only]		8	components/TrainerSheets.jsx; components/TrainerMember.jsx; lib/log-workout.ts; lib/dumbbells.ts; lib/share-full.ts; lib/garmin-snapshot.ts
+warmupRamp	[not in DEF; candidate reference only]		6	components/WarmupRampSheet.jsx; lib/warmup-ramp.js
+warmupRestSec	[not in DEF; candidate reference only]		9	views/Settings.jsx; views/Workout.jsx; lib/watch-sync.ts; lib/supersetFlow.js; lib/auto-holds.js
+weekApart	[not in DEF; candidate reference only]		6	sheets.jsx; lib/day-sessions.js
+weekTarget	[not in DEF; candidate reference only]		3	views/Settings.jsx; lib/week-left.js
+weight	[not in DEF; candidate reference only]		11	components/TypedWorkoutSheet.jsx; lib/typed-workout.js; lib/log-workout.ts; lib/import-apps.js; lib/progression.ts
+work	[not in DEF; candidate reference only]		21	views/Workout.jsx; views/FocusView.jsx; components/RestTimer.jsx; lib/live-activity.js; store/useUI.js
+workout	[not in DEF; candidate reference only]		10	lib/watch-sim.js
+wrapped	[not in DEF; candidate reference only]		10	components/Wrapped.jsx; components/WrappedEntry.jsx; lib/wrapped.js; lib/wrapped-notify.js
+wrappedBody	[not in DEF; candidate reference only]		7	views/Settings.jsx; components/Wrapped.jsx; lib/wrapped.js
+wrappedNotify	[not in DEF; candidate reference only]		4	views/Settings.jsx; lib/wrapped.js
+wstep	[not in DEF; candidate reference only]		6	views/Settings.jsx; lib/weight-step.js; lib/exercises.ts

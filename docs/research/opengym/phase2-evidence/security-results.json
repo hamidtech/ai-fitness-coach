@@ -1,0 +1,101 @@
+{
+  "source": "1160bc003c7f568482331a089dcba18e6a472036",
+  "tests": [
+    {
+      "id": "A01",
+      "desc": "token scope cap notes:view; unknown key ignored",
+      "status": "PASS",
+      "observed": {
+        "workouts": "apply",
+        "plans": "off",
+        "bodyweight": "off",
+        "measurements": "off",
+        "notes": "view"
+      }
+    },
+    {
+      "id": "A02",
+      "desc": "token stored as hash, owner session version and expiry checked",
+      "status": "PASS",
+      "observed": "stored hash; valid then revoked by sv and expiry"
+    },
+    {
+      "id": "A03",
+      "desc": "scoped read excludes other top-level category/never keys",
+      "status": "PASS",
+      "observed": [
+        "workouts",
+        "theme"
+      ]
+    },
+    {
+      "id": "A04",
+      "desc": "read-only token cannot modify workouts",
+      "status": "PASS",
+      "observed": "403"
+    },
+    {
+      "id": "A05",
+      "desc": "authorized key patch preserves inaccessible categories and settings",
+      "status": "PASS",
+      "observed": {
+        "routines": 1,
+        "touched": [
+          "workouts"
+        ]
+      }
+    },
+    {
+      "id": "A06",
+      "desc": "observe unclassified and nested data projection behavior (privacy design consideration)",
+      "status": "PASS",
+      "observed": {
+        "unclassifiedVisible": true,
+        "nestedNoteAndMediaRefVisible": true,
+        "separateDayNotesVisible": false
+      }
+    },
+    {
+      "id": "A07",
+      "desc": "consent version hash checked",
+      "status": "PASS",
+      "observed": "matches current only"
+    },
+    {
+      "id": "A08",
+      "desc": "device pairing code one-time and expiration",
+      "status": "PASS",
+      "observed": "burned + expired rejected"
+    },
+    {
+      "id": "A09",
+      "desc": "lead consent cannot exceed trainer granted read and none mode returns off",
+      "status": "PASS",
+      "observed": {
+        "row": {
+          "metrics": "off",
+          "workouts": "view",
+          "plans": "view",
+          "bodyweight": "off",
+          "measurements": "off",
+          "photos": "off",
+          "notes": "off",
+          "nutrition": "off"
+        },
+        "none": "all off"
+      }
+    },
+    {
+      "id": "A10",
+      "desc": "user isolation via synthetic grants and revocation",
+      "status": "PASS",
+      "observed": [
+        "grant read",
+        "other member denied",
+        "revoked denied"
+      ]
+    }
+  ],
+  "passed": 10,
+  "failed": 0
+}

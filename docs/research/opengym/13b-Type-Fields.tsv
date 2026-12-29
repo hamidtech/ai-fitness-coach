@@ -1,0 +1,621 @@
+source	interface	field	requiredness	type_expression	line
+history.ts	LastEntry	d	required	ISODate	7
+history.ts	LastEntry	sets	required	SetRow[]	9
+history.ts	LastEntry	target	required	Record<string, unknown> | null	11
+history.ts	LastEntry	rid	optional	string	13
+history.ts	LastEntry	planned	optional	Record<string, unknown>	14
+history.ts	LastEntry	warmups	optional	SetRow[]	16
+history.ts	LastEntry	sideTimeSets	optional	number	18
+history.ts	NextTrainingDay	iso	required	ISODate	23
+history.ts	NextTrainingDay	weekday	required	number	24
+history.ts	NextTrainingDay	routines	required	Routine[]	25
+history.ts	NextTrainingDay	routine	required	Routine | undefined	26
+history.ts	SessionSection	rid	required	string | null	31
+history.ts	SessionSection	items	required	number[]	32
+history.ts	SessionSection	units	required	number[][]	33
+history.ts	BuildOptions	step	optional	WarmupStep	39
+history.ts	BuildOptions	rid	optional	string | null	41
+history.ts	BuildOptions	preferLast	optional	boolean	43
+history.ts	BuildOptions	useTarget	optional	boolean	45
+history.ts	BuildOptions	planReps	optional	boolean	47
+history.ts	BuildOptions	fromLast	optional	boolean	49
+library.ts	StreakWeekLog	s	required	'on' | 'frozen' | 'excused' | 'broke' | 'missed' | 'open'	8
+library.ts	StreakWeekLog	run	required	number	9
+library.ts	StreakWeekLog	bank	required	number	10
+library.ts	StreakWeekLog	earned	required	boolean	11
+library.ts	StreakWeekLog	rule	required	string	12
+library.ts	StreakWeekLog	tag	optional	string	14
+library.ts	StreakInfo	current	required	number	19
+library.ts	StreakInfo	best	required	number	20
+library.ts	StreakInfo	freezes	required	number	21
+library.ts	StreakInfo	frozen	required	ISODate[]	22
+library.ts	StreakInfo	excused	required	ISODate[]	23
+library.ts	StreakInfo	excuseCap	required	number	24
+library.ts	StreakInfo	excuseLeft	required	number	25
+library.ts	StreakInfo	thisWeekDone	required	boolean	26
+library.ts	StreakInfo	badges	required	number[]	27
+library.ts	StreakInfo	next	required	number | null | undefined	29
+library.ts	StreakInfo	toNextFreeze	required	number	30
+library.ts	StreakInfo	weekKey	required	ISODate	32
+library.ts	StreakInfo	rule	required	string	33
+library.ts	StreakInfo	max	required	number	34
+library.ts	StreakSeen	badge	required	number	38
+library.ts	StreakSeen	wk	required	ISODate | null	38
+library.ts	StreakCelebration	kind	required	'badge' | 'week'	40
+library.ts	StreakCelebration	weeks	required	number	40
+library.ts	StreakCelebration	seen	required	StreakSeen	40
+library.ts	Exercise	id	required	string	48
+library.ts	Exercise	n	optional	string	50
+library.ts	Exercise	bp	optional	string | null	52
+library.ts	Exercise	eq	optional	string	54
+library.ts	Exercise	tg	optional	string	56
+library.ts	Exercise	mg	optional	string	58
+library.ts	Exercise	sm	optional	string[] | string	60
+library.ts	Exercise	cat	optional	string	61
+library.ts	Exercise	img	optional	string	62
+library.ts	Exercise	gif	optional	string	63
+library.ts	Exercise	fv	optional	string	65
+library.ts	Exercise	mv	optional	string	66
+library.ts	Exercise	hd	optional	boolean	68
+library.ts	Exercise	ds	optional	boolean	70
+library.ts	Exercise	assisted	optional	boolean	71
+library.ts	Exercise	st	optional	string[]	73
+library.ts	Exercise	desc	optional	string	75
+library.ts	Exercise	custom	optional	boolean	77
+library.ts	CatalogueExercise	n	required	string	82
+library.ts	CatalogueExercise	bp	required	string	82
+library.ts	CatalogueExercise	eq	required	string	82
+library.ts	CatalogueExercise	tg	required	string	82
+library.ts	QueueItem	id	required	string	98
+library.ts	QueueItem	name	required	string	98
+library.ts	QueueItem	state	required	'done' | 'next' | 'pinned' | 'later'	98
+library.ts	QueueItem	on	optional	ISODate	98
+library.ts	QueueView	label	required	string	100
+library.ts	QueueView	items	required	QueueItem[]	101
+library.ts	QueueView	remaining	required	string[]	102
+library.ts	QueueView	complete	required	boolean	103
+library.ts	QueueView	startsOn	required	ISODate	104
+library.ts	QueueView	waiting	required	boolean	105
+library.ts	WeekTally	done	required	number	109
+library.ts	WeekTally	planned	required	number	109
+library.ts	RoutineSnapshot	routine	required	Routine	116
+library.ts	RoutineSnapshot	index	required	number	117
+library.ts	RoutineSnapshot	week	required	Partial<Record<WeekKey, number>>	119
+library.ts	RoutineSnapshot	dayPlan	required	Record<ISODate, string>	121
+library.ts	RoutineSnapshot	dayPlanIds	optional	Record<ISODate, string[]>	123
+library.ts	RoutineSnapshot	seqAt	required	number	124
+library.ts	RoutineSnapshot	queueAt	required	number	125
+library.ts	PlateStack	plates	required	number[]	142
+library.ts	PlateStack	missing	required	number	142
+library.ts	RowLoad	kind	required	'pairs' | 'single'	145
+library.ts	RowLoad	barOnly	required	boolean	146
+library.ts	RowLoad	underBar	optional	boolean	148
+library.ts	RowLoad	bar	optional	number	149
+library.ts	RowLoad	perSide	required	number	150
+library.ts	MuscleEx	id	optional	string	167
+library.ts	MuscleEx	n	optional	string	168
+library.ts	MuscleEx	bp	optional	string | null	169
+library.ts	MuscleEx	tg	optional	string	170
+library.ts	MuscleEx	mg	optional	string	171
+library.ts	MuscleEx	sm	optional	string[] | string	172
+library.ts	MuscleEx	custom	optional	boolean	173
+library.ts	MuscleEx	muscleWeights	optional	unknown	174
+library.ts	MuscleEx	muscleSnapshot	optional	unknown	175
+library.ts	MuscleEx	mv	optional	unknown	176
+library.ts	MuscleSnapshot	mv	required	number	183
+library.ts	MuscleSnapshot	n	optional	string	184
+library.ts	MuscleSnapshot	bp	optional	string	185
+library.ts	MuscleSnapshot	muscleWeights	optional	MuscleWeights	186
+library.ts	MuscleSnapshot	primaries	optional	string[]	187
+library.ts	MuscleSnapshot	secondaries	optional	string[]	188
+library.ts	MuscleSnapshot	muscleGroups	optional	string[]	189
+library.ts	MuscleLoadItem	id	optional	string	192
+library.ts	MuscleLoadItem	sets	optional	number	192
+library.ts	MuscleLoadItem	ex	optional	MuscleEx	192
+library.ts	MuscleLoadItem	exercise	optional	MuscleEx	192
+library.ts	FatigueOpts	unit	optional	string	197
+library.ts	FatigueOpts	profileUnit	optional	string	198
+library.ts	FatigueOpts	bodyweightKg	optional	unknown	200
+library.ts	FatigueOpts	bodyweight	optional	unknown	202
+library.ts	FatigueOpts	bodyweightUnit	optional	string	203
+library.ts	FatigueOpts	activities	optional	({ timestamp?: unknown; sets?: Record<string, number> } | null | undefined)[]	205
+library.ts	FatigueEvent	slug	required	string	209
+library.ts	FatigueEvent	timestamp	required	number	209
+library.ts	FatigueEvent	stimulus	required	number	209
+library.ts	SetRir	rir	required	number	211
+library.ts	SetRir	source	required	'logged' | 'estimated'	211
+library.ts	FinishEntry	rid	optional	string | null	216
+library.ts	FinishEntry	noProg	optional	boolean	217
+library.ts	FinishEntry	sg	optional	string | number | null	218
+library.ts	FinishEntry	swapFrom	optional	unknown	219
+library.ts	FinishEntry	brand	optional	unknown	220
+library.ts	FinishEntry	notePin	optional	unknown	221
+library.ts	FinishActive	entries	required	FinishEntry[]	225
+library.ts	FinishActive	customName	optional	unknown	227
+library.ts	FinishActive	circuits	optional	unknown	228
+library.ts	FinishActive	gym	optional	{ id?: unknown; name?: unknown } | null	229
+library.ts	FinishActive	pauses	optional	unknown	230
+library.ts	DoneEntry	topW	optional	number | null	233
+library.ts	DoneEntry	swapFrom	optional	string[]	233
+library.ts	DoneEntry	brand	optional	string	233
+library.ts	DoneEntry	muscleSnapshot	optional	object	233
+library.ts	DoneEntry	notePin	optional	boolean	233
+model.ts	Drop	w	optional	number | null	21
+model.ts	Drop	r	optional	number | null	21
+model.ts	Cluster	r	optional	number | null	23
+model.ts	Cluster	restSec	optional	number | null	23
+model.ts	SetRow	w	optional	number | null	28
+model.ts	SetRow	r	optional	number | null	30
+model.ts	SetRow	sec	optional	number | null	32
+model.ts	SetRow	m	optional	number | null	34
+model.ts	SetRow	done	optional	boolean	35
+model.ts	SetRow	phase	optional	SetPhase | string	36
+model.ts	SetRow	warmup	optional	boolean	38
+model.ts	SetRow	type	optional	SetShape | string	39
+model.ts	SetRow	drops	optional	Drop[]	40
+model.ts	SetRow	clusters	optional	Cluster[]	41
+model.ts	SetRow	cluster	optional	boolean	43
+model.ts	SetRow	rir	optional	number | null	44
+model.ts	SetRow	rpe	optional	number | null	45
+model.ts	SetRow	failure	optional	boolean	46
+model.ts	SetRow	sides	optional	{ L?: SetRow | null; R?: SetRow | null } | null	48
+model.ts	SetRow	min	optional	number | null	50
+model.ts	SetRow	speed	optional	number | null	51
+model.ts	SetRow	km	optional	number | null	53
+model.ts	SetRow	side	optional	string	55
+model.ts	SetRow	act	optional	boolean	57
+model.ts	SetRow	max	optional	boolean	59
+model.ts	SetRow	edited	optional	boolean	61
+model.ts	SetRow	weightOrigin	optional	string	63
+model.ts	Entry	id	required	string	69
+model.ts	Entry	sets	required	SetRow[]	70
+model.ts	Entry	note	optional	string	71
+model.ts	Entry	target	optional	Record<string, unknown> | null	73
+model.ts	Entry	planned	optional	Record<string, unknown> | null	75
+model.ts	Entry	rid	optional	string | null	77
+model.ts	Entry	noProg	optional	boolean	79
+model.ts	Entry	notePin	optional	unknown	81
+model.ts	Entry	sg	optional	string | number | null	83
+model.ts	Workout	id	required	string	89
+model.ts	Workout	d	required	ISODate	91
+model.ts	Workout	start	optional	Millis	92
+model.ts	Workout	end	optional	Millis	93
+model.ts	Workout	name	optional	string	94
+model.ts	Workout	bw	optional	number | null	96
+model.ts	Workout	routineIds	optional	string[]	98
+model.ts	Workout	routineId	optional	string | null	100
+model.ts	Workout	note	optional	string	101
+model.ts	Workout	tz	optional	string	103
+model.ts	Workout	entries	required	Entry[]	104
+model.ts	Workout	vol	optional	number	106
+model.ts	Workout	prs	optional	string[]	108
+model.ts	Workout	excludeFromProgression	optional	boolean	110
+model.ts	RoutineSlot	id	required	string	116
+model.ts	RoutineSlot	sets	optional	number	117
+model.ts	RoutineSlot	reps	optional	number	118
+model.ts	RoutineSlot	repsMin	optional	number	119
+model.ts	RoutineSlot	setsMax	optional	number	120
+model.ts	RoutineSlot	sec	optional	number	121
+model.ts	RoutineSlot	m	optional	number	122
+model.ts	RoutineSlot	note	optional	string	123
+model.ts	Routine	id	required	string	128
+model.ts	Routine	name	required	string	129
+model.ts	Routine	emoji	optional	string | null	130
+model.ts	Routine	ex	required	RoutineSlot[]	131
+model.ts	Routine	folder	optional	string | null	133
+model.ts	Routine	prog	optional	string	135
+model.ts	Routine	note	optional	string	137
+model.ts	State	unit	optional	WeightUnit	146
+model.ts	State	weekStart	optional	number	148
+model.ts	State	workouts	required	Workout[]	149
+model.ts	State	routines	required	Routine[]	150
+model.ts	State	week	optional	Partial<Record<`${Weekday}`, string[]>>	153
+model.ts	State	dayPlan	optional	Record<ISODate, string>	155
+model.ts	State	dayPlanIds	optional	Record<ISODate, string[]>	157
+model.ts	State	active	optional	Workout | null	159
+model.ts	State	recap	optional	boolean	161
+model.ts	State	recapSeen	optional	string | null	163
+model.ts	State	oneRmFormula	optional	string	165
+model.ts	State	progDefault	optional	string	167
+model.ts	State	restSec	optional	number | null	169
+model.ts	State	barWeights	optional	Record<string, number>	171
+model.ts	State	barDefaults	optional	Partial<Record<WeightUnit, Record<string, number>>>	173
+model.ts	State	queue	optional	{ ids: string[]; since?: Millis; startsOn?: ISODate; label?: string; strict?: boolean; rotationId?: string; [key: string]: unknown } | null	175
+model.ts	State	rotation	optional	{ sequence?: string[]; [key: string]: unknown } | null	177
+model.ts	State	plates	optional	Partial<Record<WeightUnit, Record<string, unknown>>>	179
+model.ts	State	loadKind	optional	Record<string, { kind?: string | null; _ts?: number } | string | null>	181
+model.ts	State	dbLoad	optional	Record<string, { mode?: string | null; _ts?: number } | string | null>	183
+model.ts	State	dumbbells	optional	Partial<Record<WeightUnit, { weights?: unknown; _ts?: number }>> & { none?: { on?: boolean; _ts?: number } }	185
+model.ts	State	stackWeights	optional	Record<string, { unit?: string; weights?: unknown; _ts?: number }>	187
+model.ts	State	exMerged	optional	Record<string, { into?: string; [key: string]: unknown } | null>	189
+model.ts	State	streakSeen	optional	{ badge?: number; wk?: ISODate | null } | null	191
+model.ts	State	exWeights	optional	Record<string, { w?: number | null; [key: string]: unknown } | undefined>	193
+model.ts	State	bodyweight	optional	{ d?: ISODate; w?: number | null; [key: string]: unknown }[]	195
+model.ts	State	lastFrom	optional	string	197
+model.ts	State	newExDefaults	optional	{ sets?: unknown; reps?: unknown; sec?: unknown; [key: string]: unknown } | null	199
+model.ts	State	exNotes	optional	Record<string, string | undefined>	201
+model.ts	State	effort	optional	string	203
+model.ts	State	showRir	optional	boolean	205
+model.ts	State	warmupEffort	optional	boolean	207
+model.ts	State	volumeWarmups	optional	boolean	209
+sync.ts	SyncEntry	id	optional	string	27
+sync.ts	SyncEntry	_ts	optional	number	29
+sync.ts	SyncEntry	_f	optional	Stamps	31
+sync.ts	SyncEntry	_u	optional	Record<string, UndoMark>	33
+sync.ts	GymListEntry	_ts	optional	unknown	39
+sync.ts	GymListEntry	_l	optional	unknown	41
+sync.ts	MarkedEntry	_ts	required	NonNullable<unknown>	47
+sync.ts	MarkedEntry	_l	required	[unknown, unknown, unknown]	48
+sync.ts	Gym	name	optional	unknown	53
+sync.ts	Gym	barsAt	optional	unknown	55
+sync.ts	Gym	barDefaults	optional	unknown	56
+sync.ts	GymDoc	equipProfiles	optional	Gym[]	65
+sync.ts	GymDoc	activeEquipId	optional	unknown	67
+sync.ts	GymDoc	invGym	optional	unknown	69
+sync.ts	GymDoc	barsAt	optional	unknown	71
+sync.ts	GymDoc	barDefaults	optional	unknown	72
+sync.ts	GymDoc	edited	optional	Stamps	73
+sync.ts	GymDoc	active	optional	Workout | null	75
+sync.ts	BarsTime	at	required	number	84
+sync.ts	BarsTime	gym	required	unknown	85
+sync.ts	SyncWorkout	d	required	string	91
+sync.ts	SyncWorkout	start	optional	number	92
+sync.ts	SyncWorkout	end	optional	number	93
+sync.ts	SyncWorkout	entries	optional	({ id?: string; [key: string]: unknown } | null | undefined)[]	95
+sync.ts	SyncWorkout	media	optional	unknown	97
+sync.ts	DayEntry	d	optional	string	102
+sync.ts	DayEntry	t	optional	number	103
+sync.ts	DayEntry	w	optional	unknown	104
+sync.ts	DayEntry	ins	optional	Item[]	106
+sync.ts	DayEntry	gone	optional	Record<string, number>	108
+sync.ts	ExWeight	w	required	number	114
+sync.ts	ExWeight	d	optional	unknown	115
+sync.ts	SyncDoc	_ts	optional	number	128
+sync.ts	SyncDoc	unit	optional	unknown	129
+sync.ts	SyncDoc	unitSet	optional	{ at?: unknown; convert?: unknown; [key: string]: unknown }	131
+sync.ts	SyncDoc	resetAt	optional	unknown	132
+sync.ts	SyncDoc	resetIds	optional	ResetIds | null	133
+sync.ts	SyncDoc	undone	optional	unknown	135
+sync.ts	SyncDoc	deleted	optional	Deletions	136
+sync.ts	SyncDoc	workouts	optional	SyncWorkout[]	137
+sync.ts	SyncDoc	routines	optional	SyncEntry[]	138
+sync.ts	SyncDoc	customEx	optional	SyncEntry[]	139
+sync.ts	SyncDoc	gymCards	optional	SyncEntry[]	140
+sync.ts	SyncDoc	bodyweight	optional	DayEntry[]	141
+sync.ts	SyncDoc	measurements	optional	DayEntry[]	142
+sync.ts	SyncDoc	favEx	optional	unknown[]	143
+sync.ts	SyncDoc	exWeights	optional	ExWeights	144
+sync.ts	SyncDoc	coach	optional	unknown	145
+sync.ts	SyncDoc	dayNotes	optional	Bag	147
+sync.ts	LocalExtras	workouts	required	number	152
+sync.ts	LocalExtras	bodyweight	required	number	153
+sync.ts	LocalExtras	customEx	required	number	154
+sync.ts	LocalExtras	routines	optional	number	155
+sync.ts	LocalExtras	setup	optional	number	156
+sync.ts	CoachNs	chat	optional	Item[]	161
+sync.ts	CoachNs	log	optional	Item[]	162
+sync.ts	CoachNs	snapshots	optional	Item[]	163
+training.ts	SideRow	w	required	number	10
+training.ts	SideRow	r	required	number	11
+training.ts	SideRow	done	required	boolean	12
+training.ts	SideRow	weightOrigin	optional	string	14
+training.ts	SideRow	drops	optional	Drop[]	15
+training.ts	SideRow	clusters	optional	Cluster[]	16
+training.ts	ExerciseLike	id	optional	string	29
+training.ts	ExerciseLike	n	optional	string	29
+training.ts	BestSet	est	required	number	39
+training.ts	BestSet	w	required	number	39
+training.ts	BestSet	r	required	number	39
+training.ts	E1rmPoint	t	required	number	41
+training.ts	E1rmPoint	d	required	string	41
+training.ts	E1rmPoint	y	required	number	41
+training.ts	E1rmPoint	w	required	number	41
+training.ts	E1rmPoint	r	required	number	41
+training.ts	E1rmPoint	bw	optional	number	41
+training.ts	Best1RM	d	required	string	43
+training.ts	Best1RM	t	required	number	43
+training.ts	OneRmRecord	prev	required	number	45
+training.ts	ExerciseCfg	id	optional	string	55
+training.ts	ExerciseCfg	sets	optional	number	56
+training.ts	ExerciseCfg	reps	optional	number	57
+training.ts	ExerciseCfg	repsMin	optional	number	58
+training.ts	ExerciseCfg	repsMax	optional	number	60
+training.ts	ExerciseCfg	setsMax	optional	number	62
+training.ts	ExerciseCfg	sec	optional	number	63
+training.ts	ExerciseCfg	m	optional	number	64
+training.ts	ExerciseCfg	weight	optional	number | null	65
+training.ts	ExerciseCfg	inc	optional	number	67
+training.ts	ExerciseCfg	prog	optional	string	68
+training.ts	ExerciseCfg	deloadFactor	optional	unknown	69
+training.ts	ExerciseCfg	restSec	optional	number	70
+training.ts	ExerciseCfg	restMin	optional	number	72
+training.ts	ExerciseCfg	rowReps	optional	unknown	74
+training.ts	ExerciseCfg	intensifier	optional	{ type?: string; count?: number; pct?: number; on?: string; size?: number; restSec?: number; totalReps?: number; [key: string]: unknown } | null	76
+training.ts	ExerciseCfg	backoffStep	optional	unknown	77
+training.ts	ExerciseCfg	dup	optional	unknown	79
+training.ts	ExerciseCfg	tm	optional	unknown	81
+training.ts	ExerciseCfg	tmU	optional	unknown	82
+training.ts	ExerciseCfg	tmInc	optional	unknown	83
+training.ts	ExerciseCfg	accPct	optional	unknown	85
+training.ts	ExerciseCfg	intSets	optional	unknown	86
+training.ts	ExerciseCfg	intReps	optional	unknown	87
+training.ts	ExerciseCfg	intPct	optional	unknown	88
+training.ts	ExerciseCfg	intWins	optional	unknown	89
+training.ts	ExerciseCfg	wk	optional	unknown	91
+training.ts	ExerciseCfg	ph	optional	unknown	92
+training.ts	ExerciseCfg	rowWeights	optional	unknown	94
+training.ts	ExerciseCfg	backoffPct	optional	unknown	96
+training.ts	ExerciseCfg	backoffReps	optional	unknown	97
+training.ts	ExerciseCfg	failureSets	optional	unknown	99
+training.ts	ExerciseCfg	bodyweight	optional	unknown	100
+training.ts	ExerciseCfg	side	optional	unknown	101
+training.ts	ExerciseCfg	mode	optional	string	103
+training.ts	ExerciseCfg	min	optional	number | null	105
+training.ts	ExerciseCfg	speed	optional	number | null	106
+training.ts	ExerciseCfg	pyramid	optional	unknown	108
+training.ts	ExerciseCfg	warmupSets	optional	number	110
+training.ts	Planned	sets	optional	number	116
+training.ts	Planned	reps	optional	number	117
+training.ts	Planned	repsMin	optional	number	118
+training.ts	Planned	sec	optional	number	119
+training.ts	Planned	m	optional	number	120
+training.ts	Planned	setsMax	optional	number	121
+training.ts	Planned	weight	optional	unknown	122
+training.ts	Planned	tm	optional	unknown	124
+training.ts	Planned	tmU	optional	unknown	125
+training.ts	SessionRead	mode	required	string	131
+training.ts	SessionRead	target	required	ExerciseCfg	132
+training.ts	SessionRead	goal	required	number	133
+training.ts	SessionRead	weight	required	number	134
+training.ts	SessionRead	ok	required	boolean	135
+training.ts	SessionRead	held	optional	number[]	137
+training.ts	SessionRead	best	optional	number	138
+training.ts	SessionRead	reps	optional	number[]	140
+training.ts	SessionRead	count	optional	number	141
+training.ts	SessionRead	low	optional	number	142
+training.ts	SessionRead	amrap	optional	number	143
+training.ts	Session	d	optional	string	148
+training.ts	Session	rid	optional	string	150
+training.ts	Session	planned	optional	Planned	151
+training.ts	Prescription	policy	required	string	159
+training.ts	Prescription	kind	required	'first' | 'up' | 'hold' | 'deload' | 'off' | 'ladder'	160
+training.ts	Prescription	weight	optional	number	161
+training.ts	Prescription	reps	optional	number	162
+training.ts	Prescription	sets	optional	number	163
+training.ts	Prescription	sec	optional	number	164
+training.ts	Prescription	rest	optional	number	165
+training.ts	Prescription	rowReps	optional	number[]	166
+training.ts	Prescription	dup	optional	number	167
+training.ts	Prescription	tm	optional	number	169
+training.ts	Prescription	wk	optional	number	170
+training.ts	Prescription	ph	optional	'acc' | 'int'	171
+training.ts	Prescription	rowWeights	optional	number[]	172
+training.ts	Prescription	rowAmrap	optional	boolean[]	173
+training.ts	Prescription	next	optional	unknown	175
+training.ts	Prescription	target1RM	optional	number | null	176
+training.ts	Prescription	deloadFactor	optional	number	177
+training.ts	Prescription	why	optional	Why	178
+training.ts	DeloadCandidate	weight	required	number	183
+training.ts	DeloadCandidate	reps	required	number	184
+training.ts	DeloadCandidate	epley	required	number | null	185
+training.ts	DeloadCandidate	error	required	number	186
+training.ts	DeloadCandidate	repChange	required	number	187
+training.ts	DeloadCandidate	fallback	required	boolean	188
+training.ts	DeloadCandidate	target1RM	required	number	189
+training.ts	DeloadCandidate	factor	required	number	190
+training.ts	DeloadCandidate	upper	required	number	191
+training.ts	DeloadCandidate	bottom	required	number	192
+watch.ts	SideHalf	w	optional	number | null	13
+watch.ts	SideHalf	r	optional	number | null	14
+watch.ts	SideHalf	done	optional	boolean	15
+watch.ts	SideHalf	rpe	optional	number | null	16
+watch.ts	SideHalf	rir	optional	number | null	17
+watch.ts	LiveSetRow	sid	optional	string	24
+watch.ts	LiveSetRow	at	optional	Millis	26
+watch.ts	LiveSetRow	eat	optional	Millis	28
+watch.ts	LiveSetRow	sides	optional	{ L?: SideHalf; R?: SideHalf }	29
+watch.ts	LiveSetRow	edited	optional	boolean	31
+watch.ts	LiveSetRow	min	optional	number | null	33
+watch.ts	LiveSetRow	speed	optional	number | null	34
+watch.ts	LiveEntry	sets	required	LiveSetRow[]	39
+watch.ts	LiveEntry	target	optional	{ restSec?: number | null; name?: string; [key: string]: unknown } | null	41
+watch.ts	LiveEntry	sg	optional	string | number | null	43
+watch.ts	LiveEntry	rid	optional	string | null	45
+watch.ts	LiveEntry	name	optional	string	46
+watch.ts	LiveEntry	topW	optional	number | null	47
+watch.ts	LiveWorkout	entries	required	LiveEntry[]	52
+watch.ts	LiveWorkout	cur	optional	number	54
+watch.ts	LiveWorkout	pausedAt	optional	Millis | null	56
+watch.ts	LiveWorkout	editingWorkoutId	optional	string | null	58
+watch.ts	LiveWorkout	backfill	optional	unknown	60
+watch.ts	WatchProfile	workouts	required	LiveWorkout[]	65
+watch.ts	WatchProfile	routines	required	Routine[]	66
+watch.ts	WatchProfile	active	optional	LiveWorkout | null	67
+watch.ts	WatchProfile	restSec	optional	number | null	68
+watch.ts	WatchProfile	warmupRestSec	optional	number | null	69
+watch.ts	WatchProfile	deleted	optional	{ workouts?: Record<string, unknown>; [key: string]: unknown } | null	71
+watch.ts	WatchProfile	bodyweight	optional	{ w?: number | null; [key: string]: unknown }[]	72
+watch.ts	WatchProfile	weighIn	optional	boolean	73
+watch.ts	WatchProfile	autoHolds	optional	boolean	74
+watch.ts	WatchProfile	birthYear	optional	number | string | null	75
+watch.ts	RestTimer	left	optional	number	80
+watch.ts	RestTimer	total	optional	number	81
+watch.ts	RestTimer	endsAt	optional	Millis	82
+watch.ts	RestTimer	ready	optional	boolean	83
+watch.ts	RestTimer	paused	optional	boolean	84
+watch.ts	RestStep	keep	optional	RestTimer | null	91
+watch.ts	RestStep	end	optional	true	92
+watch.ts	RestStep	align	optional	Millis	94
+watch.ts	RestStep	lag	optional	number	96
+watch.ts	RestStep	skip	optional	Millis	98
+watch.ts	WatchStoreState	S	required	WatchProfile	116
+watch.ts	WatchStoreState	ready	optional	boolean	117
+watch.ts	WatchStoreState	tourSandbox	optional	unknown	118
+watch.ts	WatchStoreState	saveNow	optional	() => unknown	119
+watch.ts	WatchStoreState	update	optional	(fn: (S: WatchProfile) => void, sync?: boolean) => void	120
+watch.ts	WatchSideRow	w	required	number | null	129
+watch.ts	WatchSideRow	r	required	number | null	129
+watch.ts	WatchSideRow	done	required	boolean	129
+watch.ts	WatchBest	w	optional	number | null	130
+watch.ts	WatchBest	r	optional	number | null	130
+watch.ts	WatchBest	sec	optional	number | null	130
+watch.ts	WatchSet	w	required	number | null	134
+watch.ts	WatchSet	r	required	number | null	135
+watch.ts	WatchSet	sec	required	number | null	136
+watch.ts	WatchSet	done	required	boolean	137
+watch.ts	WatchSet	warmup	required	boolean	138
+watch.ts	WatchSet	sid	optional	string	139
+watch.ts	WatchSet	at	optional	Millis	140
+watch.ts	WatchSet	sides	optional	{ L: WatchSideRow; R: WatchSideRow }	141
+watch.ts	WatchSet	band	optional	string	143
+watch.ts	WatchSet	m	optional	number	145
+watch.ts	WatchSet	rest	optional	number	147
+watch.ts	WatchEntry	id	required	string	152
+watch.ts	WatchEntry	name	required	string	153
+watch.ts	WatchEntry	mode	required	string	155
+watch.ts	WatchEntry	track	optional	'distance'	156
+watch.ts	WatchEntry	restSec	required	number | null	157
+watch.ts	WatchEntry	last	required	string | null	159
+watch.ts	WatchEntry	sets	required	WatchSet[]	160
+watch.ts	WatchEntry	bodyweight	optional	true	161
+watch.ts	WatchEntry	perSide	optional	true	162
+watch.ts	WatchEntry	group	optional	string	163
+watch.ts	WatchEntry	best	optional	WatchBest	164
+watch.ts	WatchEntry	assisted	optional	true	165
+watch.ts	WatchEntry	step	optional	number	166
+watch.ts	WatchEntry	unit	optional	WeightUnit	167
+watch.ts	WatchEntry	muscles	optional	Record<string, number>	169
+watch.ts	ReadySession	routineIds	required	string[]	174
+watch.ts	ReadySession	name	required	string	175
+watch.ts	ReadySession	entries	required	WatchEntry[]	176
+watch.ts	ReadySession	muscleNames	optional	Record<string, string>	177
+watch.ts	ReadySession	healthType	optional	string	178
+watch.ts	ReadySession	folder	optional	string	179
+watch.ts	WatchReady	today	required	ReadySession | null	181
+watch.ts	WatchReady	others	required	ReadySession[]	181
+watch.ts	WatchRest	endsAt	required	Millis	183
+watch.ts	WatchRest	total	optional	number	183
+watch.ts	WatchActive	id	required	string | null	187
+watch.ts	WatchActive	name	required	string	188
+watch.ts	WatchActive	note	optional	string	189
+watch.ts	WatchActive	start	optional	Millis	190
+watch.ts	WatchActive	pausedAt	optional	Millis	191
+watch.ts	WatchActive	unit	required	WeightUnit	192
+watch.ts	WatchActive	cur	required	number	193
+watch.ts	WatchActive	restSec	required	number	194
+watch.ts	WatchActive	rest	required	WatchRest | null	195
+watch.ts	WatchActive	restPaused	optional	true	196
+watch.ts	WatchActive	restLeft	optional	number	197
+watch.ts	WatchActive	restAt	optional	Millis	198
+watch.ts	WatchActive	entries	required	WatchEntry[]	199
+watch.ts	WatchActive	muscleNames	optional	Record<string, string>	200
+watch.ts	WatchActive	healthType	optional	string	201
+watch.ts	WatchActive	activeAt	optional	Millis	202
+watch.ts	WatchActive	leftGymAt	optional	Millis	203
+watch.ts	WatchStreak	weeks	required	number	206
+watch.ts	WatchStreak	thisWeekDone	required	boolean	206
+watch.ts	WatchSnapshotSettings	health	optional	boolean	210
+watch.ts	WatchSnapshotSettings	restHaptics	optional	boolean	211
+watch.ts	WatchSnapshotSettings	crown	optional	string	212
+watch.ts	WatchSnapshotSettings	lang	optional	string	213
+watch.ts	WatchSnapshotSettings	weighIn	optional	boolean	214
+watch.ts	WatchSnapshotSettings	workoutNote	optional	boolean	215
+watch.ts	WatchSnapshotSettings	lastBw	optional	number	216
+watch.ts	WatchSnapshotSettings	show	optional	{ clip?: boolean; hr?: boolean; last?: boolean; kcal?: boolean; next?: boolean; zones?: boolean; rest?: string; [key: string]: unknown }	217
+watch.ts	WatchSnapshotSettings	effort	optional	string	218
+watch.ts	WatchSnapshotSettings	checkin	optional	true	219
+watch.ts	WatchSnapshotSettings	checkinDay	optional	ISODate | null	220
+watch.ts	WatchSnapshotSettings	autoHolds	optional	true	221
+watch.ts	WatchSnapshotSettings	birthYear	optional	number	222
+watch.ts	WatchSnapshotSettings	accent	optional	string	223
+watch.ts	WatchSnapshotSettings	onAccent	optional	string	224
+watch.ts	WatchSnapshotSettings	forgotten	optional	{ askMin?: number; graceMin?: number; leaveGym?: boolean; [key: string]: unknown }	225
+watch.ts	WatchSnapshot	v	required	number	231
+watch.ts	WatchSnapshot	unit	required	WeightUnit	232
+watch.ts	WatchSnapshot	restSec	optional	number	233
+watch.ts	WatchSnapshot	active	required	WatchActive | null	234
+watch.ts	WatchSnapshot	ready	required	WatchReady | null	235
+watch.ts	WatchSnapshot	settings	optional	WatchSnapshotSettings	236
+watch.ts	WatchSnapshot	streak	optional	WatchStreak	237
+watch.ts	WatchSnapshot	discarded	optional	string[]	238
+watch.ts	WatchSnapshot	acked	optional	string[]	239
+watch.ts	WatchSnapshot	healthGone	optional	string[]	240
+watch.ts	WatchSnapshot	now	optional	Millis	242
+watch.ts	WatchSnapshot	routinesHash	optional	string	243
+watch.ts	WatchClip	exId	required	string	248
+watch.ts	WatchClip	packId	optional	string	249
+watch.ts	WatchClip	drawing	optional	string	250
+watch.ts	WatchClip	path	optional	string	251
+watch.ts	WatchClip	still	optional	string	252
+watch.ts	WatchClip	wear	optional	string	253
+watch.ts	GarminLook	accent	optional	string	264
+watch.ts	GarminLook	onAccent	optional	string	265
+watch.ts	GarminLook	crown	optional	'weight' | 'reps'	266
+watch.ts	GarminLook	effort	optional	'rir' | 'rpe'	267
+watch.ts	GarminLook	autoHolds	optional	true	268
+watch.ts	GarminLook	askMin	optional	number	269
+watch.ts	GarminSnapshot	v	required	number	273
+watch.ts	GarminSnapshot	unit	required	WeightUnit	274
+watch.ts	GarminSnapshot	restSec	required	number	275
+watch.ts	GarminSnapshot	settings	required	{ restHaptics: boolean; lang?: string; show: { hr?: boolean; last?: boolean; next?: boolean; [key: string]: boolean | undefined } } & GarminLook	276
+watch.ts	GarminSnapshot	streak	required	WatchStreak | null	277
+watch.ts	GarminSnapshot	discarded	optional	string[]	278
+watch.ts	GarminSnapshot	acked	optional	string[]	279
+watch.ts	GarminSnapshot	now	optional	Millis	280
+watch.ts	GarminSnapshot	active	required	(Omit<WatchActive, 'entries' | 'muscleNames' | 'note'> & { count: number; progress: [number, number]; volume: number; entries: GarminEntry[] }) | null	281
+watch.ts	GarminSnapshot	ready	required	{ today: (Omit<ReadySession, 'entries'> & { entries: GarminEntry[] }) | null; others: ReadySession[] } | null	282
+watch.ts	WatchEvent	id	required	string	292
+watch.ts	WatchEvent	type	required	string	293
+watch.ts	WatchEvent	wid	optional	string | null	295
+watch.ts	WatchEvent	exId	optional	string	296
+watch.ts	WatchEvent	entryIdx	optional	number	297
+watch.ts	WatchEvent	setIdx	optional	number	298
+watch.ts	WatchEvent	sid	optional	unknown	299
+watch.ts	WatchEvent	after	optional	unknown	301
+watch.ts	WatchEvent	side	optional	unknown	302
+watch.ts	WatchEvent	seq	optional	unknown	304
+watch.ts	WatchEvent	off	optional	unknown	306
+watch.ts	WatchEvent	at	optional	unknown	307
+watch.ts	WatchEvent	restEnd	optional	unknown	308
+watch.ts	WatchEvent	endsAt	optional	unknown	309
+watch.ts	WatchEvent	w	optional	unknown	310
+watch.ts	WatchEvent	r	optional	unknown	311
+watch.ts	WatchEvent	sec	optional	unknown	312
+watch.ts	WatchEvent	rpe	optional	unknown	313
+watch.ts	WatchEvent	rir	optional	unknown	314
+watch.ts	WatchEvent	hr	optional	unknown	315
+watch.ts	WatchEvent	restHr	optional	unknown	316
+watch.ts	WatchEvent	bw	optional	unknown	317
+watch.ts	WatchEvent	kcal	optional	unknown	318
+watch.ts	WatchEvent	idle	optional	unknown	319
+watch.ts	WatchEvent	left	optional	unknown	320
+watch.ts	WatchEvent	note	optional	unknown	321
+watch.ts	WatchEvent	was	optional	unknown	322
+watch.ts	WatchEvent	routineIds	optional	unknown	323
+watch.ts	WatchEvent	ids	optional	unknown	324
+watch.ts	SetWhere	wid	optional	string | null	330
+watch.ts	SetWhere	exId	optional	string	331
+watch.ts	SetWhere	entryIdx	optional	number	332
+watch.ts	SetWhere	setIdx	optional	number	333
+watch.ts	SetWhere	side	optional	'L' | 'R' | null	334
+watch.ts	SetWhere	sid	optional	string | null	335
+watch.ts	TickFields	done	optional	boolean	340
+watch.ts	TickFields	w	optional	number | null	341
+watch.ts	TickFields	r	optional	number | null	342
+watch.ts	TickFields	sec	optional	number | null	343
+watch.ts	TickFields	at	optional	Millis | null	344
+watch.ts	TickFields	rpe	optional	number	345
+watch.ts	TickFields	rir	optional	number	346
+watch.ts	TickFields	hr	optional	unknown	347
+watch.ts	TickFields	restHr	optional	unknown	348
+watch.ts	WatchLinkStatus	paired	optional	boolean	389
+watch.ts	WatchLinkStatus	installed	optional	boolean	390
+watch.ts	WatchLinkStatus	reachable	optional	boolean	391
+watch.ts	WatchLinkStatus	activated	optional	boolean	392
+watch.ts	WatchLinkStatus	supported	optional	boolean	393
+watch.ts	WatchLinkStatus	garmin	optional	boolean	394
+watch.ts	WatchLinkStatus	wear	optional	{ supported?: boolean; paired?: boolean; installed?: boolean; reachable?: boolean; watches?: unknown[]; [key: string]: unknown } | null	395
+watch.ts	WatchLinkStatus	watches	optional	unknown[]	396
+watch.ts	GarminActiveIn	entries	optional	GarminEntryIn[]	402
+watch.ts	GarminActiveIn	cur	optional	number	402
+watch.ts	GarminActiveIn	unit	optional	string	402

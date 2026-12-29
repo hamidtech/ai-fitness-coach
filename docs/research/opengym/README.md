@@ -32,3 +32,19 @@
 - [Live landing](https://opengym.ch/) و [demo](https://opengym.ch/demo/#/home) نسخه نمایشی 1.4.7. صرفاً یک set در دمو local تیک خورد تا رفتار rest را ببینیم؛ جلسه finish/save نشد. هیچ حساب/داده شخصی استفاده نشد.
 - baseline FitAtlas main [4cb7172](https://github.com/hamidtech/ai-fitness-coach/tree/4cb7172c325c57aeffc2fd7e9be6202408cd1165)، Android [archive/android-2026-12-28](https://github.com/hamidtech/ai-fitness-coach/tree/archive/android-2026-12-28) commit 8dd8c25ac3d4cad64b0204c9ba39186e8d40dddf، [Nutrition dashboard سابق](https://hamid-nutrition-dashboard.hamidjamali.chatgpt.site/) version 43، از ممیزی پیشین؛ اینجا دوباره تک‌تک مسیرهای محصولات قبلی اجرا نشده‌اند.
 - عکس‌ها و manifest کامل در بسته خصوصی شواهد؛ شاخه عمومی فقط تحلیل، مراجع و metadata/source locators، نه داده سلامت شخصی، کپی سورس و رسانه تمرین. [10](10-Evidence-and-Acceptance.md) مشخص می‌کند هر تصویر چه چیزی را اثبات می‌کند.
+
+
+## Phase 2 — ادامه ممیزی (هنوز پایان تحقیق نیست)
+
+| سند جدید | پوشش |
+|---|---|
+| [12 — Settings interaction register](12-Settings-Interaction-Register.md) | 31 صفحه، 13 ماژول، 585 occurrence کنترل در 28 فایل؛ بررسی مستقل |
+| [13 — Data lifecycle](13-Data-Lifecycle-and-Field-Register.md) | [309 candidate keys](13a-Profile-Fields.tsv) شامل 81 DEF و 228 candidate؛ [620 interface field locators](13b-Type-Fields.tsv)؛ sync و backup |
+| [14 — Executed logic probes](14-Executed-Logic-Probes.md) | 31 functional assertions + 10 security assertions؛ [شواهد و runner](phase2-evidence/README.md)؛ A06 مشاهده رفتار پرریسک، نه گواهی امنیت |
+| [15 — API/security deep dive](15-API-Security-Integration-Deep-Dive.md) | token/grant/scope/revocation، [206 route string locators](15a-Route-Handler-Locators.tsv)، محدودیت و اتصال‌ها |
+| [16 — UX interaction deep dive](16-UX-Design-Deep-Dive.md) | معماری تعامل، محاسبه contrast، حالات و ماتریس شکست رابط |
+| [17 — Remaining research gate](17-Remaining-Research-Gate.md) | موارد باز دقیق: اجرای کامل وب و native، API/MCP، import، مقایسه نهایی |
+
+**اصلاح نتیجه کاتالوگ:** عدد 5,632 حرکت canonical + 922 alias = 6,554 شناسه رسانه، در سورس نسخه ثابت با probe و تطبیق manifest تأیید شد؛ 6554 حرکت مستقل فرض نشود.
+
+پایان Phase 2 به معنی پایان ممیزی نیست. تست‌های محلی با داده ساختگی اجرا شده‌اند و گزارش 17 تعیین می‌کند چه مواردی همچنان باز هستند. هیچ پیاده‌سازی، تغییر محصول، داده حساب یا deploy انجام نشده است.
