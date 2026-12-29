@@ -1,0 +1,7 @@
+# FitAtlas reporting
+
+Apply server/live.sql before publishing. Settings → Admin → Traffic counts eligible HTML loads from deployment onward. Device, OS, country, page and referral categories are independent daily counters in Tehran time. No visitor ID, full referrer, IP or user agent is stored in these counters. Refreshes count. Bot filtering is approximate. DNT and GPC opt out. Signed-in and contributing accounts are separate measures.
+
+Optional research is off by default. AI and catalog have separate consent. Only eligible new approved entries after consent contribute. Withdrawal excludes contributions on subsequent queries. Exports are grouped histograms with a ten-account minimum per cell, limited contributions and rounded counts. Never join exports to account records or use successive reports to identify people. Withdrawal cannot retract downloaded copies. Treat aggregates as sensitive. There is no automatic training.
+
+For Google Search, verify the URL prefix https://fitatlas.hamidshelf.com/ using the HTML tag content in the admin panel, then submit /sitemap.xml. Import English Performance Chart.csv or grant a dedicated read-only service account property access and configure GSC_SERVICE_ACCOUNT as a Worker secret containing its JSON. Preserve secrets when redeploying. Never commit credentials. Search clicks differ from app visits. Only the public home belongs in the sitemap.

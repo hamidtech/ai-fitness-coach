@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+Disallow: /app/
+Disallow: /api/
+Disallow: /mcp
+Disallow: /authorize
+Disallow: /token
+Disallow: /register
+Sitemap: https://fitatlas.hamidshelf.com/sitemap.xml

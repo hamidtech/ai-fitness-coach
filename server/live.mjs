@@ -1,3 +1,11 @@
+import {
+  countView,
+  permissions,
+  research,
+  traffic,
+  storeSearch,
+  syncSearch,
+} from './metrics.mjs'
 const enc = new TextEncoder()
 const base = (buf) =>
   btoa(String.fromCharCode(...new Uint8Array(buf)))
@@ -236,7 +244,7 @@ const tools = [
     annotations: { readOnlyHint: true, openWorldHint: false },
   },
 ]
-export async function route(req, env, identity) {
+export async function route(req, env, identity, ctx) {
   const url = new URL(req.url),
     { origin } = url,
     path = url.pathname.startsWith('/app/api/')
@@ -378,13 +386,45 @@ export async function route(req, env, identity) {
     )
     const h = new Headers(res.headers)
     h.set('Cache-Control', 'no-store')
-    h.set('X-Robots-Tag', 'noindex')
+    const home = path === '/' && res.ok
+    if (home) h.set('X-Robots-Tag', 'index, follow')
+    else if (
+      !['/robots.txt', '/sitemap.xml'].includes(path) &&
+      !path.startsWith('/assets/') &&
+      !path.startsWith('/tour/')
+    )
+      h.set('X-Robots-Tag', 'noindex')
+    if (res.ok) {
+      const job = countView(q, req, now).catch(() => {})
+      if (ctx) ctx.waitUntil(job)
+      else await job
+    }
     h.set('Referrer-Policy', 'no-referrer')
     h.set('X-Content-Type-Options', 'nosniff')
     h.set(
       'Content-Security-Policy',
       "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; object-src 'none'",
     )
+    if (home && req.method === 'GET') {
+      let setup
+      try { setup = await q("SELECT verification FROM fa_search_setup WHERE id=1").first() } catch { setup = null }
+      if (
+        setup?.verification &&
+        /^[A-Za-z0-9_-]{20,150}$/.test(setup.verification)
+      ) {
+        for (const key of ['etag', 'content-length', 'content-encoding'])
+          h.delete(key)
+        return new Response(
+          (await res.text()).replace(
+            '</head>',
+            '<meta name="google-site-verification" content="' +
+              setup.verification +
+              '"></head>',
+          ),
+          { headers: h },
+        )
+      }
+    }
     return new Response(res.body, { status: res.status, headers: h })
   }
   if (post && !mcp)
@@ -785,6 +825,79 @@ export async function route(req, env, identity) {
         owner,
       ).first()
     ).n
+  if (path === '/api/research-consent' && post) {
+    const { ai, catalog } = await read()
+    check(typeof ai === 'boolean' && typeof catalog === 'boolean')
+    await q(
+      `INSERT INTO fa_research SELECT ?,key,value,? FROM json_each(?) WHERE true
+      ON CONFLICT(owner,purpose) DO UPDATE SET enabled=excluded.enabled,changed=excluded.changed
+      WHERE fa_research.enabled<>excluded.enabled`,
+      owner,
+      now,
+      JSON.stringify({ ai, catalog }),
+    ).run()
+    return json({ ok: true })
+  }
+  if (path.startsWith('/api/admin/')) {
+    check(await admin(), 'Administrator access required', 403)
+    if (path === '/api/admin/traffic') {
+      const n = Number(url.searchParams.get('days') || 28)
+      check([7, 28, 90].includes(n))
+      const setup = await q(
+        'SELECT verification FROM fa_search_setup WHERE id=1',
+      ).first()
+      return json({
+        ...(await traffic(q, n, now)),
+        configured: !!env.GSC_SERVICE_ACCOUNT,
+        tag: !!setup?.verification,
+      })
+    }
+    if (path === '/api/admin/research') {
+      const purpose = url.searchParams.get('purpose')
+      check(['ai', 'catalog'].includes(purpose))
+      return json({
+        version: 1,
+        purpose,
+        minimumContributors: 10,
+        groups: await research(q, purpose),
+      })
+    }
+    check(post, 'POST required', 405)
+    if (path === '/api/admin/verification') {
+      const { code } = await read()
+      check(
+        typeof code === 'string' && /^[A-Za-z0-9_-]{20,150}$/.test(code),
+        'Paste the verification content value only.',
+      )
+      await q(
+        'INSERT INTO fa_search_setup VALUES(1,?) ON CONFLICT(id) DO UPDATE SET verification=excluded.verification',
+        code,
+      ).run()
+      return json({ ok: true })
+    }
+    if (path === '/api/admin/search') {
+      check(
+        await storeSearch(q, (await read()).points, 'CSV', now),
+        'Use an English Search Console Chart.csv with dates.',
+      )
+      return json({ ok: true })
+    }
+    if (path === '/api/admin/sync') {
+      check(
+        env.GSC_SERVICE_ACCOUNT,
+        'Search Console service account is not configured',
+      )
+      try {
+        return json({ days: await syncSearch(env, q, now) })
+      } catch {
+        throw json(
+          { error: 'Google sync failed. Verify API and site access.' },
+          502,
+        )
+      }
+    }
+    return json({ error: 'Unknown endpoint' }, 404)
+  }
   if (path === '/api/admin') {
     check(await admin(), 'Administrator access required', 403)
     const counts = await q(
@@ -852,7 +965,13 @@ export async function route(req, env, identity) {
         owner,
       ).all()
     ).results
-    return json({ ...me, grants, events, admin: await admin() })
+    return json({
+      ...me,
+      grants,
+      events,
+      admin: await admin(),
+      research: await permissions(q, owner),
+    })
   }
   if (path === '/api/seen' && post) {
     const { id } = await read()

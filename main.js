@@ -659,6 +659,7 @@ function render() {
       : '<br>') +
     content +
     '<footer>' +
+    btn('Data & privacy', 'privacy') +
     btn('Licenses & credits', 'credits') +
     btn('MCP', 'connect') +
     ' Tehran time · ' +
@@ -765,7 +766,7 @@ const landingSections = [
   ],
 ]
 function landing() {
-  document.title = 'FitAtlas · Training & nutrition'
+  document.title = 'FitAtlas · Workout tracker, nutrition log and 3D muscle map'
   app.innerHTML =
     '<div class="home"><nav>' +
     brand +
@@ -792,6 +793,7 @@ function landing() {
       .join('') +
     '</div></section><section class=boundary><h2>Your records, your decision.</h2><p>Approve ChatGPT drafts, import supported Google Health and Samsung Health files, or share selected categories with another account. Guest views use sample data.</p><p>FitAtlas is a personal log. It cannot diagnose conditions or measure muscle activation. Health files require manual import. There is no continuous wearable sync.</p><a href="/login" class=cta>Enter FitAtlas →</a></section><footer>' +
     signature +
+    btn('Data & privacy', 'privacy') +
     btn('Licenses & credits', 'credits') +
     '</footer></div>'
 }
@@ -1014,6 +1016,22 @@ function settings(member) {
           btn('Download JSON', 'export') +
           btn('Restore JSON', 'restore') +
           '<small>Includes private profile and drafts. Store securely. File contents excluded.</small>',
+      ) +
+      block(
+        'Optional research',
+        '<p>Allow grouped statistics from future approved workouts, food, activity and water records. No free text, files or medical profiles. Only groups of 10+ accounts qualify. Opt out anytime to stop inclusion in future exports. Earlier downloads cannot be recalled.</p>' +
+          '<label class=pick><input type=checkbox id=aiUse ' +
+          (member.research?.ai ? 'checked' : '') +
+          '>Internal AI research and model training</label>' +
+          '<label class=pick><input type=checkbox id=catalogUse ' +
+          (member.research?.catalog ? 'checked' : '') +
+          '>Improve food and exercise catalogs</label>' +
+          btn('Save research choices', 'consentdata', 'ok') +
+          btn('Data & privacy', 'privacy'),
+      ) +
+      block(
+        'Source',
+        '<a class=out href="https://github.com/hamidtech/ai-fitness-coach" target=_blank rel="noopener noreferrer">GitHub · hamidtech/ai-fitness-coach →</a>',
       ) +
       block(
         'System',
@@ -1562,6 +1580,283 @@ async function alerts() {
         .join('') || '<p>No notifications yet.</p>'),
   )
 }
+let span = 28
+function launchDownload(name, value) {
+  const link = document.createElement('a')
+  link.href = URL.createObjectURL(
+    new Blob([JSON.stringify(value, null, 2)], { type: 'application/json' }),
+  )
+  link.download = name + '.json'
+  link.click()
+  setTimeout(() => URL.revokeObjectURL(link.href), 30000)
+}
+function tabs(active) {
+  return (
+    '<div class=statsnav>' +
+    [
+      ['admin', 'Activity'],
+      ['traffic', 'Traffic'],
+      ['searchstats', 'Google Search'],
+      ['groups', 'Research'],
+    ]
+      .map(([k, name]) => btn(name, k, k === active ? 'ok' : ''))
+      .join('') +
+    '</div>'
+  )
+}
+function ranges(target) {
+  return (
+    '<div class="row period"><small>Reporting period</small><div>' +
+    [7, 28, 90]
+      .map((n) => btn(n + 'd', target + ':' + n, n === span ? 'ok' : ''))
+      .join('') +
+    '</div></div>'
+  )
+}
+function bars(title, pairs) {
+  const total = pairs.reduce((n, x) => n + x[1], 0)
+  return (
+    '<section class=breakdown><h3>' +
+    title +
+    '</h3>' +
+    (pairs.length
+      ? pairs
+          .map(
+            ([label, n]) =>
+              '<div class=row><span>' +
+              esc(label) +
+              '</span><b>' +
+              n.toLocaleString() +
+              ' · ' +
+              Math.round((n / total) * 100) +
+              '%</b></div><div class=flow><i style="width:' +
+              (100 * n) / total +
+              '%"></i></div>',
+          )
+          .join('')
+      : '<small>No observations yet</small>') +
+    '</section>'
+  )
+}
+function trendChart(points, k, label) {
+  if (!points.length) return '<p>No observations yet.</p>'
+  const high = Math.max(1, ...points.map((x) => x[k]))
+  return (
+    '<div class=breakdown><div class=row><h3>' +
+    label +
+    '</h3><small>Peak ' +
+    high.toLocaleString() +
+    '</small></div><div class=hist>' +
+    points
+      .map(
+        (x) =>
+          '<i style="height:' +
+          Math.max(1, (100 * x[k]) / high) +
+          '%" title="' +
+          esc(x.day) +
+          ' · ' +
+          x[k] +
+          '"></i>',
+      )
+      .join('') +
+    '</div><div class=row><small>' +
+    points[0].day +
+    '</small><small>' +
+    points.at(-1).day +
+    '</small></div><details><summary>Daily values</summary>' +
+    points
+      .slice()
+      .reverse()
+      .map((x) => row(x.day, x[k].toLocaleString()))
+      .join('') +
+    '</details></div>'
+  )
+}
+async function trafficPanel(n, search = false) {
+  if (n) span = Number(n)
+  const x = await api('admin/traffic?days=' + span)
+  if (search) return searchReport(x)
+  const list = (k) =>
+    x.results.filter((t) => t.dimension === k).map((t) => [t.label, t.hits])
+  const all = x.daily.reduce((n, x) => n + x.hits, 0),
+    { joined, sessions, signedIn, logging } = x.stats
+  const region = new Intl.DisplayNames(['en'], { type: 'region' })
+  const countries = list('country').map(([code, count]) => [
+    /^[A-Z]{2}$/.test(code) ? region.of(code) : 'Unknown',
+    count,
+  ])
+  const days = Array.from({ length: span }, (_, i) => {
+    const day = shift(x.start, i)
+    return { day, hits: x.daily.find((v) => v.day === day)?.hits || 0 }
+  }).filter((t) => x.daily.length && t.day >= x.daily[0].day)
+  dialog(
+    'Admin · Traffic',
+    tabs('traffic') +
+      ranges('traffic') +
+      '<div class="grid admin">' +
+      metric('Page views', all) +
+      metric(
+        'Direct / external entries',
+        list('entry').find((r) => r[0] === 'External or direct')?.[1] || 0,
+      ) +
+      metric('Sign-ins', sessions) +
+      metric('Distinct accounts signed in', signedIn) +
+      metric('New registrations', joined) +
+      metric('Accounts saving records', logging) +
+      '</div>' +
+      trendChart(days, 'hits', 'Page views') +
+      '<p>Tehran days. Reloads count. Public visitors are not tracked across requests. Device, country and source are estimates. Known crawlers are filtered.</p><div class=segments>' +
+      bars('Devices', list('device')) +
+      bars('Countries', countries) +
+      bars('Pages', list('page')) +
+      bars('Sources', list('source')) +
+      bars('Browsers', list('browser')) +
+      bars('Operating systems', list('os')) +
+      '</div>' +
+      btn('Download summary', 'savestats'),
+  )
+  modal.querySelector('[data-act=savestats]').onclick = () =>
+    launchDownload('FitAtlas-traffic-' + x.end, {
+      start: x.start,
+      end: x.end,
+      daily: x.daily,
+      stats: x.stats,
+      breakdowns: x.results,
+    })
+}
+function searchReport(x) {
+  const total = (k) => x.search.reduce((n, r) => n + r[k], 0)
+  const clicks = total('clicks'),
+    imps = total('impressions')
+  const known = x.search.filter((r) => r.position != null)
+  const w = known.reduce((n, r) => n + r.impressions, 0)
+  const pos = w
+    ? (known.reduce((n, r) => n + r.impressions * r.position, 0) / w).toFixed(1)
+    : '—'
+  const last = x.search.at(-1)
+  dialog(
+    'Admin · Google Search',
+    tabs('searchstats') +
+      ranges('searchstats') +
+      '<div class="grid admin">' +
+      metric('Clicks', last ? clicks : '—') +
+      metric('Impressions', last ? imps : '—') +
+      metric('CTR', imps ? ((100 * clicks) / imps).toFixed(2) + '%' : '—') +
+      metric('Avg position', pos) +
+      '</div>' +
+      (last
+        ? '<p>' +
+          x.search.length +
+          ' reported days · through ' +
+          last.day +
+          ' · ' +
+          esc(last.source) +
+          '</p>' +
+          trendChart(x.search, 'clicks', 'Organic clicks') +
+          trendChart(x.search, 'impressions', 'Search impressions')
+        : '<p>No Search Console report in this period. Unreported days are not zero.</p>') +
+      '<section class=setting><h3>Property setup</h3><p>Use the URL prefix <code>https://fitatlas.hamidshelf.com/</code> in Search Console. Choose HTML tag verification and copy the content value here.</p><a class=out href="https://search.google.com/search-console?resource_id=https%3A%2F%2Ffitatlas.hamidshelf.com%2F" target=_blank rel=noopener>Open Search Console →</a><p>' +
+      (x.tag
+        ? 'Verification tag installed. Confirm ownership at Google.'
+        : 'Verification tag not installed.') +
+      '</p><input id=googlecode placeholder="google-site-verification content" autocomplete=off>' +
+      btn('Install verification tag', 'googletag') +
+      '<p>Submit <a class=out href="/sitemap.xml" target=_blank>sitemap.xml</a> after verification. Only the public homepage is listed.</p></section>' +
+      '<section class=setting><h3>Performance data</h3><p>' +
+      (x.configured
+        ? 'Service credentials configured. Refresh final daily web results.'
+        : 'API not connected. Use the English Performance → Search results → Export → Chart.csv report for this site.') +
+      '</p>' +
+      (x.configured ? btn('Sync Google', 'syncgoogle') : '') +
+      '<input type=file id=gscfile accept=".csv">' +
+      btn('Import daily totals', 'importgoogle', 'ok') +
+      '<p>Imports replace overlapping dates. Use unfiltered web results. Dates use Google’s reporting calendar.</p></section>',
+  )
+}
+async function googleImport() {
+  const file = $('#gscfile').files[0]
+  if (!file || file.size > 1500000)
+    throw Error('Choose Chart.csv under 1.5 MB.')
+  const { default: csv } = await import('papaparse')
+  const data = csv.parse(await file.text(), {
+    header: true,
+    skipEmptyLines: 'greedy',
+    transformHeader: (h) => h.trim().toLowerCase(),
+  })
+  const number = (v) => (v && v.trim() ? Number(v.replaceAll(',', '')) : NaN)
+  const points = data.data.map((r) => ({
+    day: r.date,
+    clicks: number(r.clicks),
+    impressions: number(r.impressions),
+    position: r.position && r.position !== '-' ? number(r.position) : null,
+  }))
+  if (
+    new Set(points.map((p) => p.day)).size !== points.length ||
+    !points.length ||
+    points.length > 500 ||
+    points.some(
+      (p) =>
+        !/^\d{4}-\d\d-\d\d$/.test(p.day) ||
+        ![p.clicks, p.impressions, p.position ?? 0].every(Number.isFinite),
+    )
+  )
+    throw Error(
+      'Expected English Chart.csv with Date, Clicks, Impressions and optional Position.',
+    )
+  if (
+    !confirm(
+      'Replace matching dates in Search Console reports with ' +
+        points.length +
+        ' daily totals?',
+    )
+  )
+    return
+  await api('admin/search', { points })
+  return trafficPanel(null, true)
+}
+async function groupsPanel(purpose = 'ai') {
+  const data = await api('admin/research?purpose=' + purpose)
+  dialog(
+    'Admin · Research',
+    tabs('groups') +
+      btn('Internal AI', 'groups:ai', purpose === 'ai' ? 'ok' : '') +
+      btn(
+        'Catalog quality',
+        'groups:catalog',
+        purpose === 'catalog' ? 'ok' : '',
+      ) +
+      '<p>Approved entries added after consent for this purpose. Minimum 10 contributing accounts per group. Counts are rounded down to multiples of five. Each account contributes at most 10 samples per group.</p>' +
+      (data.groups.length
+        ? data.groups
+            .map((g) =>
+              row(
+                esc(g.category) +
+                  ' · ' +
+                  esc(g.feature) +
+                  '<br><small>' +
+                  esc(g.bucket) +
+                  '</small>',
+                g.contributorsFloor +
+                  '+ accounts · ' +
+                  g.samplesFloor +
+                  '+ samples',
+              ),
+            )
+            .join('') + btn('Download grouped JSON', 'downloadgroups', 'ok')
+        : '<div class=breakdown>No groups meet the release threshold.</div>') +
+      '<p>Use only for the selected internal purpose. Aggregate counts are not individual training examples. No profile, free text, exact dates or location fields are included.</p>',
+  )
+  const b = modal.querySelector('[data-act=downloadgroups]')
+  if (b)
+    b.onclick = () => launchDownload('FitAtlas-' + purpose + '-groups', data)
+}
+function dataPolicy() {
+  dialog(
+    'Data & privacy',
+    '<p>FitAtlas counts page requests by day. We store separate totals for page, country, browser, operating system, device category and referral type. These analytics tables contain no IP addresses, full user agents, cookies or user IDs. Send Do Not Track or Global Privacy Control to skip page counting.</p><p>Account activity totals come from the private operational log. The admin can see event types and times. Browsing statistics are separate from health data.</p><p>Research participation is optional in Settings. Only approved meals, exercises, activities and water logs added after opting in are eligible. Fixed categories and ranges are used to compute rounded group counts across at least ten accounts. Raw text, exact timestamps, attachments, measurements and medical profiles are excluded. Opt out to stop future use, including in new exports. Prior downloads and any models already trained cannot be recalled automatically.</p>',
+  )
+}
+
 async function adminPanel() {
   const { events, counts } = await api('admin')
   const labels = {
@@ -1576,7 +1871,8 @@ async function adminPanel() {
   }
   dialog(
     'Admin · Activity',
-    '<p>System activity only. No health records, account keys or file contents.</p><div class="grid admin">' +
+    tabs('admin') +
+      '<p>System activity only. No health records, account keys or file contents.</p><div class="grid admin">' +
       Object.entries(counts)
         .map(([k, v]) =>
           metric(labels[k], k === 'bytes' ? (v / 1048576).toFixed(2) : v),
@@ -1917,6 +2213,39 @@ async function action(b) {
       if (+n) await api('seen', { id: +n })
       await refresh(true)
       return alerts()
+    case 'traffic':
+      return trafficPanel(n)
+    case 'searchstats':
+      return trafficPanel(n, true)
+    case 'groups':
+      return groupsPanel(n || 'ai')
+    case 'privacy':
+      return dataPolicy()
+    case 'googletag': {
+      const code = $('#googlecode').value.trim()
+      if (
+        !confirm(
+          'Install this ownership verification token on the public homepage? Only use a token issued to your own Google account.',
+        )
+      )
+        return
+      await api('admin/verification', { code })
+      return trafficPanel(null, true)
+    }
+    case 'importgoogle':
+      return googleImport()
+    case 'syncgoogle': {
+      const r = await api('admin/sync', {})
+      notify('Google returned ' + r.days + ' days')
+      return trafficPanel(null, true)
+    }
+    case 'consentdata': {
+      const ai = $('#aiUse').checked,
+        catalog = $('#catalogUse').checked
+      await api('research-consent', { ai, catalog })
+      notify('Data preferences saved')
+      return settings(await api('community'))
+    }
     case 'admin':
       return adminPanel()
     case 'activate':

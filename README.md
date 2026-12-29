@@ -1,5 +1,7 @@
 # FitAtlas
 
+[Analytics and Search Console](docs/analytics.md)
+
 [Sharing, admin and health file exchange](docs/sharing.md)
 
 [Open FitAtlas](https://fitatlas.hamidshelf.com) · [MCP setup](docs/chat-instructions.md) · [Brand book](docs/brand/README.md) · [Handoff](docs/README.md) · [Roadmap](ROADMAP.md)

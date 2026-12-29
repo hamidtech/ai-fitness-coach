@@ -6,7 +6,7 @@ const audience =
   '75e9c105fce3e1db49629369498289de9c0b2b63597eefa833f9cc03f8190d88'
 const keys = createRemoteJWKSet(new URL(issuer + '/cdn-cgi/access/certs'))
 export default {
-  async fetch(req, env) {
+  async fetch(req, env, ctx) {
     const u = new URL(req.url)
     if (u.origin !== origin) {
       if (req.method === 'GET' && ['/', '/index.html'].includes(u.pathname))
@@ -40,7 +40,7 @@ export default {
       }
     }
     try {
-      return await route(req, env, identity)
+      return await route(req, env, identity, ctx)
     } catch (e) {
       return e instanceof Response
         ? e

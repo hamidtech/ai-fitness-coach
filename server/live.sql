@@ -32,3 +32,18 @@ CREATE TABLE IF NOT EXISTS fa_identity(
   failures INTEGER NOT NULL DEFAULT 0, next_try INTEGER NOT NULL DEFAULT 0,
   theme TEXT NOT NULL DEFAULT 'ocean', profile_mcp INTEGER NOT NULL DEFAULT 0
 );
+CREATE TABLE IF NOT EXISTS fa_traffic(day TEXT NOT NULL, dimension TEXT NOT NULL, label TEXT NOT NULL, hits INTEGER NOT NULL, PRIMARY KEY(day,dimension,label));
+CREATE TABLE IF NOT EXISTS fa_research(owner TEXT NOT NULL, purpose TEXT NOT NULL, enabled INTEGER NOT NULL, changed INTEGER NOT NULL, PRIMARY KEY(owner,purpose));
+CREATE TABLE IF NOT EXISTS fa_research_audit(owner TEXT NOT NULL, purpose TEXT NOT NULL, enabled INTEGER NOT NULL, changed INTEGER NOT NULL, version INTEGER NOT NULL);
+CREATE TRIGGER IF NOT EXISTS fa_permission_added AFTER INSERT ON fa_research BEGIN
+INSERT INTO fa_research_audit VALUES(NEW.owner,NEW.purpose,NEW.enabled,NEW.changed,1);
+END;
+CREATE TRIGGER IF NOT EXISTS fa_permission_updated AFTER UPDATE OF enabled ON fa_research WHEN OLD.enabled<>NEW.enabled BEGIN
+INSERT INTO fa_research_audit VALUES(NEW.owner,NEW.purpose,NEW.enabled,NEW.changed,1);
+END;
+CREATE TABLE IF NOT EXISTS fa_search(day TEXT PRIMARY KEY, clicks INTEGER NOT NULL, impressions INTEGER NOT NULL, position REAL, source TEXT NOT NULL, updated INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS fa_search_setup(id INTEGER PRIMARY KEY CHECK(id=1), verification TEXT);
+CREATE TRIGGER IF NOT EXISTS fa_signin_v2 AFTER INSERT ON fa_sessions WHEN NEW.kind='access-browser' BEGIN
+INSERT INTO fa_events(who,event,at) VALUES(NEW.owner,'Sign in',unixepoch()*1000);
+END;
+CREATE INDEX IF NOT EXISTS fa_event_date ON fa_events(at,who);

@@ -1323,3 +1323,76 @@ html:has(.daylight) dialog {
     padding: 6px 9px;
   }
 }
+.statsnav {
+  display: flex;
+  gap: 3px;
+  flex-wrap: wrap;
+  margin: 18px 0;
+  border-bottom: 1px solid #395365;
+  padding-bottom: 15px;
+}
+.statsnav button,
+.period button {
+  font-size: 14px;
+  padding: 8px 12px;
+  margin: 1px;
+}
+.breakdown {
+  padding: 16px;
+  background: #0b2134;
+  border-radius: 18px;
+  margin: 10px 0;
+  min-width: 0;
+}
+.breakdown h3 {
+  font-size: 16px;
+  margin: 0 0 15px;
+}
+.breakdown .row {
+  font-size: 13px;
+}
+.breakdown .flow {
+  margin: 6px 0 12px;
+  height: 5px;
+}
+.segments {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(245px, 100%), 1fr));
+  gap: 0 12px;
+}
+.hist {
+  display: flex;
+  align-items: end;
+  gap: 2px;
+  height: 115px;
+  margin-bottom: 8px;
+  border-bottom: 1px solid #507584;
+}
+.hist i {
+  background: #72e2e3;
+  flex: 1;
+  max-width: 42px;
+  border-radius: 4px 4px 0 0;
+}
+.breakdown details {
+  margin-top: 10px;
+}
+.out {
+  display: inline-block;
+  max-width: 100%;
+  color: #8aebf1;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  overflow-wrap: anywhere;
+  padding: 8px 0;
+}
+.admin {
+  margin: 8px 0;
+  gap: 8px;
+}
+.admin > div {
+  margin: 0;
+}
+.home footer {
+  flex-wrap: wrap;
+}

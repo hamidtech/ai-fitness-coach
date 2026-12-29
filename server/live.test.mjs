@@ -263,17 +263,108 @@ assert.equal((await send('import', cookie, batch)).saved, 0)
 console.log(
   'PASS: admin claim, metadata isolation, share acceptance, filtering, revoke, notifications, import replay',
 )
-const hashKey = async s=>Buffer.from(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s))).toString('base64url')
-const legacy = Buffer.from(crypto.getRandomValues(new Uint8Array(32))).toString('base64url')
-const owner = await hashKey('fit:'+legacy)
-sql.prepare("INSERT INTO fa_sessions VALUES(?,?,'account',?,?)").run(owner,owner,8640000000000000,'{}')
-sql.prepare("INSERT INTO fa_log VALUES(?,?,1,'approved',?,'Web',?)").run(owner,crypto.randomUUID(),JSON.stringify({kind:'water',ml:400,date:'2026-12-28'}),Date.now())
-pending={sub:'old',email:'old@example.invalid'}
-const signup={username:'legacy_test',proof:legacy,salt:legacy,legacy,create:true}
-const migrated=await call('/app/api/login',{data:signup})
-const oldCookie=migrated.headers.get('set-cookie').split(';')[0]
-assert.equal((await get(oldCookie)).records[0].payload.ml,400)
-pending={sub:'unrelated',email:'other@example.invalid'}
-await call('/app/api/data',{cookie:oldCookie,status:401})
-await call('/app/api/login',{data:{...signup,username:'different'},status:409})
+const hashKey = async (s) =>
+  Buffer.from(
+    await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)),
+  ).toString('base64url')
+const legacy = Buffer.from(crypto.getRandomValues(new Uint8Array(32))).toString(
+  'base64url',
+)
+const owner = await hashKey('fit:' + legacy)
+sql
+  .prepare("INSERT INTO fa_sessions VALUES(?,?,'account',?,?)")
+  .run(owner, owner, 8640000000000000, '{}')
+sql
+  .prepare("INSERT INTO fa_log VALUES(?,?,1,'approved',?,'Web',?)")
+  .run(
+    owner,
+    crypto.randomUUID(),
+    JSON.stringify({ kind: 'water', ml: 400, date: '2026-12-28' }),
+    Date.now(),
+  )
+pending = { sub: 'old', email: 'old@example.invalid' }
+const signup = {
+  username: 'legacy_test',
+  proof: legacy,
+  salt: legacy,
+  legacy,
+  create: true,
+}
+const migrated = await call('/app/api/login', { data: signup })
+const oldCookie = migrated.headers.get('set-cookie').split(';')[0]
+assert.equal((await get(oldCookie)).records[0].payload.ml, 400)
+pending = { sub: 'unrelated', email: 'other@example.invalid' }
+await call('/app/api/data', { cookie: oldCookie, status: 401 })
+await call('/app/api/login', {
+  data: { ...signup, username: 'different' },
+  status: 409,
+})
 console.log('PASS: linked legacy history and cross-identity session denial')
+import { countView, research, dimensions } from './metrics.mjs'
+const q = (s, ...a) => DB.prepare(s).bind(...a)
+const h = {
+  accept: 'text/html',
+  'user-agent': 'Mozilla/5.0 (Linux; Android 12; mobile) Chrome/118.0',
+  referer: 'https://google.com/search?q=sensitive',
+}
+const page = new Request(origin + '/?q=secret', { headers: h })
+page.cf = { country: 'IR' }
+assert.equal(dimensions(page).device, 'Phone')
+assert.equal(
+  dimensions(new Request(origin, { headers: { ...h, 'sec-gpc': '1' } })),
+  null,
+)
+await countView(q, page, Date.now())
+const info = await send('admin/traffic?days=28', cookie)
+assert.equal(info.daily[0].hits, 1)
+assert.ok(!JSON.stringify(info).includes('sensitive'))
+assert.equal(info.results.find((r) => r.dimension === 'country').label, 'IR')
+await send('admin/traffic?days=28', other, undefined, 403)
+await send('admin/verification', other, { code: 'n'.repeat(40) }, 403)
+await send(
+  'admin/verification',
+  cookie,
+  { code: '<script>alert(1)</script>' },
+  400,
+)
+await send('admin/search', cookie, {
+  points: [
+    {
+      day: new Date().toISOString().slice(0, 10),
+      impressions: 50,
+      clicks: 7,
+      position: 2.1,
+    },
+  ],
+})
+assert.equal((await send('admin/traffic?days=7', cookie)).search.length, 1)
+await send('admin/research?purpose=ai', other, undefined, 403)
+await send('research-consent', cookie, { ai: true, catalog: false })
+assert.equal((await community(cookie)).research.ai, true)
+for (let i = 0; i < 10; i++) {
+  const user = 'sample' + i
+  sql.prepare('INSERT INTO fa_research VALUES(?,?,?,?)').run(user, 'ai', 1, 20)
+  for (const [j, p] of [
+    { kind: 'meal', name: 'private', kcal: 201 },
+    { kind: 'workout', minutes: 55, exercises: [{ name: 'squat', sets: 4 }] },
+    { kind: 'profile', conditions: 'private' },
+    { kind: 'water', ml: 300 },
+    { kind: 'activity', steps: 100 },
+  ].entries()) {
+    sql
+      .prepare("INSERT INTO fa_log VALUES(?,?,1,'approved',?,'Web',?)")
+      .run(user, 'synthetic' + j, JSON.stringify(p), j === 3 ? 10 : 30)
+  }
+  if (i === 8) assert.equal((await research(q, 'ai')).length, 0)
+}
+const released = await send('admin/research?purpose=ai', cookie)
+assert.equal(released.groups.length, 4)
+assert.ok(!JSON.stringify(released).includes('private'))
+assert.equal((await research(q, 'catalog')).length, 0)
+sql.exec("UPDATE fa_research SET enabled=0 WHERE owner='sample1'")
+assert.equal((await research(q, 'ai')).length, 0)
+console.log(
+  'PASS: analytics privacy, consent, suppression, purpose separation, withdrawal, GSC report validation',
+)
+const pageResponse = await route(new Request(origin+'/'), {DB, ASSETS:{fetch:async()=>new Response('<head></head>')}})
+assert.equal(pageResponse.headers.get('X-Robots-Tag'),'index, follow')
