@@ -7,12 +7,12 @@ tree=html.parse(str(root/'out/index.html'),html.HTMLParser(encoding='utf-8'))
 ids=tree.xpath('//@id')
 assert len(set(ids))==len(ids)
 docs=tree.xpath('//article')
-targets=[a.get('id') for a in docs]
+targets=[a.get('data-route') for a in docs]
 assert len(docs)==75 and len(tree.xpath('//*[@id="bookIndex"]/a'))==25
 assert tree.xpath('//nav//a/@href')==['#'+d for d in targets]
 assert tree.xpath('//*[@class="catalog"]//a/@href')==['#'+d for d in targets[25:]]
 anchors=tree.xpath('//a[starts-with(@href,"#")]/@href')
-assert not {a[1:] for a in anchors}-set(ids)
+assert not {a[1:] for a in anchors}-set(ids)-set(targets)
 assert not tree.xpath('//a[starts-with(@href,"javascript:")]')
 for f in tree.xpath('//img/@src')+['/vazir.woff2','/OFL-Vazirmatn.txt']:
  assert (root/'out'/f.lstrip('/')).is_file()
@@ -22,7 +22,7 @@ for d in docs:
  data=d.xpath('./script[@type="application/json"]/text()')
  if data:
   rows=json.loads(data[0])
-  counts[d.get('id')]=len(rows)-1
+  counts[d.get('data-route')]=len(rows)-1
   pages+=math.ceil((len(rows)-1)/20)
  else:
   leaves=d.xpath('./section[@class="leaf"]')

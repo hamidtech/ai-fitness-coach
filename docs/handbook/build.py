@@ -54,6 +54,9 @@ assert len(ids)==len(set(ids.values()))==len(entries)+len(archive)
 assert not set(docs.rglob('*.md'))-set(ids)-{here/'README.md'},set(docs.rglob('*.md'))-set(ids)
 def fmt(i):return str(i).translate(str.maketrans('0123456789','۰۱۲۳۴۵۶۷۸۹'))
 def link(x,f):
+ if android in f.parents and x.startswith(gh+'blob/main/'):
+  target=android/x.removeprefix(gh+'blob/main/')
+  if target in ids:return '#'+ids[target]
  if x=="pipeline":return "https://github.com/MervinR07/open-anatomy-3d"
  if x.startswith('https://raw.githubusercontent.com/hamidtech/ai-fitness-coach/main/') and android in f.parents:return x.replace('/main/','/'+legacy+'/')
  if x.startswith(('http://','https://','mailto:','#')):return x
@@ -61,7 +64,7 @@ def link(x,f):
  dest=Path(os.path.normpath(f.parent/x.split('#')[0]))
  if dest in ids:return '#'+ids[dest]
  if android in f.parents:
-  return gh+('tree/' if x.endswith('/') else 'blob/')+legacy+'/'+str(dest.relative_to(android))
+  return gh+('tree/' if x.endswith(('/','exercise_sources')) else 'blob/')+legacy+'/'+str(dest.relative_to(android))
  assert dest.exists() or x in ['../design/baseline/index.html','design/baseline/index.html','brand/tokens.json'],(dest,x)
  return blob+str(dest.relative_to(repo))
 def elemstr(e):return lh.tostring(e,encoding='unicode')
@@ -110,7 +113,7 @@ for i,(f,slug,label,group) in enumerate(entries+archive):
   if group:cards+=('</div>' if cards else '')+f'<div><h2>{group}</h2>'
   cards+=f'<a href="#{slug}"><small>{num}</small><span>{label}</span>{icon("left")}</a>'
  else:nav+=line
- body+=f'<article id="{slug}" data-src="{blob+str(f.relative_to(repo))}" hidden>'+build(f,slug,label)+'</article>'
+ body+=f'<article id="doc-{slug}" data-route="{slug}" data-src="{blob+str(f.relative_to(repo))}" hidden>'+build(f,slug,label)+'</article>'
 nav='<div id="bookIndex">'+nav+'</div><div id="archiveIndex" hidden>'+archiveNav+'</div>'
 doc=doc.replace('<!--CARDS-->',cards+'</div>').replace('ARCHIVECOUNT',fmt(len(archive))).replace('BOOKCOUNT',fmt(len(entries)))
 print('book, archive',len(entries),len(archive))

@@ -1,6 +1,5 @@
 const $=id=>document.getElementById(id), all=s=>[...document.querySelectorAll(s)], articles=all('article'), links=all('nav a'),fa=n=>n.toLocaleString('fa-IR')
 // Browser hash navigation must not scroll past the cover or a restored position.
-for(const a of articles){a.dataset.route=a.id;a.id='doc-'+a.id}
 $('archive').id='researchHome'
 const phone=matchMedia('(max-width:900px)'),root=document.documentElement
 let active=null,timeout,saveTimer,zoom=0
@@ -160,4 +159,8 @@ const first=location.hash.slice(1)||initial+(lastPage>1?'/'+lastPage:'')
 const resume=!location.hash||performance.getEntriesByType('navigation')[0]?.type==='reload'
 if(!location.hash)history.replaceState({},'','#'+first)
 read(first,resume)
+const startY=window.scrollY
+let interacted=false
+for(const e of ['pointerdown','keydown','wheel','touchstart'])addEventListener(e,()=>{interacted=true},{once:true,passive:true})
+addEventListener('load',()=>{if(!interacted&&location.hash.slice(1)===first)window.scrollTo(0,startY);draw();progress()},{once:true})
 document.fonts.ready.then(()=>{draw();progress()})
