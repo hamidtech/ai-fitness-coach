@@ -9,19 +9,28 @@
 <header><div class="bar">
 <button id="menu" aria-label="فهرست فصل‌ها" aria-controls="drawer" aria-expanded="false">@menu</button>
 <a href="#who-we-are" class="brand" aria-label="فیت‌اطلس، فصل اول"><img src="/brand.svg" alt="FitAtlas"><img src="/reverse.svg" alt="FitAtlas"></a>
-<span class="series">کتابچهٔ محصول</span>
+<div class="sections"><a href="#who-we-are" id="bookLink">کتابچهٔ محصول</a><a href="#archive" id="archiveLink">پژوهش و ممیزی</a></div>
 <div class="actions"><button id="find" aria-label="جست‌وجو" title="جست‌وجو">@search</button><button id="mark" aria-label="نشان‌گذاری فصل" title="نشان‌گذاری فصل" aria-pressed="false">@bookmark</button><button id="display" title="تنظیمات مطالعه" aria-label="تنظیمات مطالعه" aria-expanded="false">@type</button>
 <a href="https://github.com/hamidtech/ai-fitness-coach/tree/docs/opengym-audit-2026-12-29/docs/handbook" aria-label="منبع در گیت‌هاب" title="منبع در گیت‌هاب" class="git">@code</a></div></div>
 <div class="track"><i id="progress"></i></div></header>
 <div class="shell">
-<aside id="drawer"><div class="tocbar"><strong>فهرست فصل‌ها</strong><button id="closemenu" aria-label="بستن فهرست">@close</button></div><nav aria-label="فهرست کتاب"><!--NAV--></nav>
-<div class="meta">پیش‌نویس ۰٫۱ · ۸ دی ۱۴۰۵</div></aside>
+<aside id="drawer"><div class="tocbar"><strong id="tocTitle">فهرست فصل‌ها</strong><button id="closemenu" aria-label="بستن فهرست">@close</button></div><nav aria-label="فهرست کتاب"><!--NAV--></nav>
+<div class="meta">ویرایش ۰٫۲ · ۸ دی ۱۴۰۵</div></aside>
 <div id="shade" hidden></div>
 <main id="content" tabindex="-1">
-<section id="cover"><canvas aria-hidden="true"></canvas><div><h1>کتابچهٔ محصول<br><span>فیت‌اطلس</span></h1><p>از تجربهٔ ثبت روزانه تا نقشهٔ راه توسعه</p></div><img src="/symbol.svg" alt=""></section>
-<div id="context"><span id="chapter"></span><span id="length"></span></div>
+<section id="cover"><canvas aria-hidden="true"></canvas><div><h1>کتابچهٔ محصول<br><span>فیت‌اطلس</span></h1><p>BOOKCOUNT فصل و ARCHIVECOUNT سند پژوهشی و مرجع</p></div><img src="/symbol.svg" alt=""></section>
+<div id="homeLinks" class="leadLinks"><a href="#foundation-map">راهنمای مطالعه @left</a><a href="#archive">آرشیو ممیزی‌ها @left</a></div><div id="context"><span id="chapter"></span><span id="length"></span></div>
+<section hidden id="archive"><h1>پژوهش و ممیزی</h1><p>ARCHIVECOUNT سند و نمایه از دفتر تغذیه، مربی اندروید، فیت‌اطلس و OpenGym. گزارش‌ها مربوط به زمان بررسی‌اند. بخشی از آزمون‌های عملی هنوز باز است.</p>
+<div class="leadLinks"><a href="#audit-map">کنترل پوشش ده خواسته @left</a><a href="#og-17">آزمون‌های باقی‌مانده @left</a></div>
+<div class="catalog"><!--CARDS--></div></section>
+<div id="archiveTrail" hidden><a href="#archive">@right فهرست پژوهش‌ها</a><span id="sourceName"></span></div>
 <!--TEXT-->
-<div class="turn"><a id="prev">@right<span></span></a><a id="next"><span></span>@left</a></div>
+<div class="pager" hidden id="pager" role="navigation" aria-label="صفحه‌های سند">
+<button id="pageBack" aria-label="صفحهٔ قبل">@right</button>
+<label>صفحهٔ <select id="pagePick" aria-label="شمارهٔ صفحه"></select> <span id="totalPages"></span></label>
+<button id="pageForward" aria-label="صفحهٔ بعد">@left</button></div>
+<div class="doclinks"><a id="origin" target="_blank" rel="noopener">متن مرجع در گیت‌هاب @code</a><button id="top">بالای صفحه</button></div>
+<div id="turn" class="turn"><a id="prev">@right<span></span></a><a id="next"><span></span>@left</a></div>
 <footer><a href="/OFL-Vazirmatn.txt">مجوز قلم وزیرمتن</a><span lang="en" dir="ltr">Made with ❤️ Hamid</span></footer>
 </main></div>
 <dialog id="preferences" aria-labelledby="pt"><div class="dt"><strong id="pt">تنظیمات مطالعه</strong><button aria-label="بستن">@close</button></div>
@@ -29,6 +38,6 @@
 <div class="row"><span>رنگ صفحه</span><div class="controls" id="colors"><button data-mode="light">روشن</button><button data-mode="paper">کاغذی</button><button data-mode="dark">تیره</button></div></div>
 <p>جای مطالعه و نشان‌ها در همین مرورگر ذخیره می‌شوند.</p>
 <button id="reset">بازگشت به تنظیمات اولیه</button></dialog>
-<dialog id="search" aria-labelledby="st"><div class="dt"><strong id="st">جست‌وجو در کتاب</strong><button aria-label="بستن">@close</button></div><input type="search" id="query" placeholder="نام فصل یا بخشی از متن…" aria-label="عبارت جست‌وجو" dir="auto"><div id="count" aria-live="polite"></div><div id="results"></div></dialog>
+<dialog id="search" aria-labelledby="st"><div class="dt"><strong id="st">جست‌وجو در کتاب و پژوهش‌ها</strong><button aria-label="بستن">@close</button></div><input type="search" id="query" placeholder="نام فصل یا بخشی از متن…" aria-label="عبارت جست‌وجو" dir="auto"><div id="count" aria-live="polite"></div><div id="results"></div></dialog>
 <div id="notice" role="status"></div>
 <script>/*JS*/</script></body></html>
