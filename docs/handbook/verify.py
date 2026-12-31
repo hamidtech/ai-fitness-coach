@@ -8,11 +8,12 @@ ids=tree.xpath('//@id')
 assert len(set(ids))==len(ids)
 docs=tree.xpath('//article')
 targets=[a.get('data-route') for a in docs]
+assert len({d.get("data-review-id") for d in docs})==75 and all(len(d.get("data-version",""))==64 for d in docs)
 assert len(docs)==75 and len(tree.xpath('//*[@id="bookIndex"]/a'))==25
 assert tree.xpath('//nav//a/@href')==['#'+d for d in targets]
 assert tree.xpath('//*[@class="catalog"]//a/@href')==['#'+d for d in targets[25:]]
 anchors=tree.xpath('//a[starts-with(@href,"#")]/@href')
-assert not {a[1:] for a in anchors}-set(ids)-set(targets)
+assert not {a[1:] for a in anchors}-set(ids)-set(targets)-{"review-dashboard"}
 assert not tree.xpath('//a[starts-with(@href,"javascript:")]')
 for f in tree.xpath('//img/@src')+['/vazir.woff2','/OFL-Vazirmatn.txt']:
  assert (root/'out'/f.lstrip('/')).is_file()

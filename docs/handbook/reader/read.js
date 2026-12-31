@@ -76,22 +76,23 @@ function locationOf(id){let [slug,pos]=id.split('/');return [slug,Number.isSafeI
 function read(route,restore=false,anchor=null,filter=null){
  let [id,n]=locationOf(route),idx=articles.findIndex(a=>a.dataset.route===id)
  closeAll()
- showingIndex=id==='archive'
+ const reviewing=id==='review-dashboard'
+ showingIndex=id==='archive'||reviewing
  if(idx<0)idx=0
- const arc=showingIndex||idx>=boundary
+ const arc=!reviewing&&(showingIndex||idx>=boundary)
  active=showingIndex?null:articles[idx];page=n;amount=1
  $('bookIndex').hidden=arc;$('archiveIndex').hidden=!arc;$('tocTitle').textContent=arc?'فهرست پژوهش‌ها':'فهرست فصل‌ها'
  let savedBook=get('book',articles[0].dataset.route),savedPage=get('page-'+savedBook,1)
  $('bookLink').href='#'+savedBook+(savedPage>1?'/'+savedPage:'')
- for(let [name,selected] of [['archiveLink',arc],['bookLink',!arc]])if(selected)$(name).setAttribute('aria-current','page');else $(name).removeAttribute('aria-current')
- $('researchHome').hidden=!showingIndex;$('mark').disabled=showingIndex
+ for(let [name,selected] of [['archiveLink',arc],['bookLink',!arc&&!reviewing],['reviewLink',reviewing]])if(selected)$(name).setAttribute('aria-current','page');else $(name).removeAttribute('aria-current')
+ $('researchHome').hidden=!showingIndex||reviewing;$('reviewDashboard').hidden=!reviewing;$('mark').disabled=showingIndex
  $('continued').hidden=$('jumpPanel').hidden=true
  $('archiveTrail').hidden=!arc||showingIndex
  $('context').hidden=$('turn').hidden=$('pager').hidden=$('origin').hidden=showingIndex
  $('cover').hidden=$('homeLinks').hidden=idx!==0||showingIndex
  articles.forEach((a,i)=>{a.hidden=a!==active;const l=links[i];if(a===active)l.setAttribute('aria-current','page');else l.removeAttribute('aria-current')})
  if(showingIndex){
-  $('mark').setAttribute('aria-pressed','false');document.title='پژوهش و ممیزی | فیت‌اطلس';$('drawer').scrollTop=0
+  $('mark').setAttribute('aria-pressed','false');document.title=reviewing?'بازبینی مستندات | فیت‌اطلس':'پژوهش و ممیزی | فیت‌اطلس';$('drawer').scrollTop=0
  }else{
   const i=arc?idx-boundary:idx,count=arc?articles.length-boundary:boundary
   document.title=active.querySelector('h1').textContent+' | فیت‌اطلس'
@@ -106,7 +107,7 @@ function read(route,restore=false,anchor=null,filter=null){
  }
  $('content').focus({preventScroll:true});if(!arc&&!idx)draw()
  if(anchor)anchor.scrollIntoView({block:'start'});else window.scrollTo(0,restore&&active?get('pos-'+active.dataset.route+'-'+page,get('pos-'+active.dataset.route,0)):0)
- progress();remember()
+ reviewNavigate(active,reviewing,route);progress();remember()
 }
 function go(route,anchor=null,filter=null){
  remember()
@@ -146,7 +147,7 @@ for(let d of all('dialog')){d.querySelector('.dt button').onclick=()=>d.close();
 function measure(z){zoom=Math.max(-2,Math.min(5,z));set('zoom',zoom);root.style.setProperty('--text',(18+zoom*2)+'px');$('size').textContent=fa(18+zoom*2);$('shrink').disabled=zoom===-2;$('grow').disabled=zoom===5;progress()}
 function theme(t){root.dataset.theme=t;try{localStorage.setItem('fa-book-theme',t)}catch{}all('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===t));document.querySelector('meta[name=theme-color]').content=getComputedStyle(root).getPropertyValue('--bg').trim()}
 $('shrink').onclick=()=>measure(zoom-1);$('grow').onclick=()=>measure(zoom+1);all('[data-mode]').forEach(b=>b.onclick=()=>theme(b.dataset.mode));$('reset').onclick=()=>{measure(0);theme('light')}
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('shade').hidden)drawer(false);if(!e.target.matches('input,select')&&(e.key==='/'&&!e.ctrlKey&&!e.metaKey)&&!document.querySelector('dialog[open]')){e.preventDefault();$('find').click()}})
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('shade').hidden)drawer(false);if(!e.target.matches('input,select,textarea,[contenteditable]')&&(e.key==='/'&&!e.ctrlKey&&!e.metaKey)&&!document.querySelector('dialog[open]')){e.preventDefault();$('find').click()}})
 function draw(){
  const c=document.querySelector('canvas'),w=c.clientWidth,h=c.clientHeight;if(!w||!h)return
  const d=Math.min(devicePixelRatio,2);c.width=w*d;c.height=h*d;const ctx=c.getContext('2d');ctx.scale(d,d)
@@ -154,6 +155,7 @@ function draw(){
  for(let n=1;n<44;n++){const r=n*7.1+44;ctx.beginPath();for(let i=0;i<=220;i++){let a=2*Math.PI*i/220,R=r*(1+.098*Math.sin(3*a+n*.062)+.064*Math.cos(5*a-.045*n)+.026*Math.sin(7*a+.087*n)),x=R*Math.cos(a)*1.23,y=R*Math.sin(a)*.89;ctx.lineTo(x+n*1.6,y+.73*n)}ctx.closePath();ctx.lineWidth=n%5===0?1.3:.85;ctx.strokeStyle='rgba(97,218,183,'+Math.max(0,.49-n*.0115)+')';ctx.stroke()}ctx.restore()
 }
 addEventListener('resize',()=>{draw();progress()});theme(root.dataset.theme||'light');measure(get('zoom',0))
+/*REVIEW_JS*/
 const initial=get('last',articles[0].dataset.route),lastPage=get('page-'+initial,1)
 const first=location.hash.slice(1)||initial+(lastPage>1?'/'+lastPage:'')
 const resume=!location.hash||performance.getEntriesByType('navigation')[0]?.type==='reload'

@@ -1,4 +1,4 @@
-"""Build the standalone public reader and a zero-binding Cloudflare Worker."""
+"""Build the standalone public reader and a Cloudflare Worker with isolated optional review bindings."""
 from pathlib import Path
 import subprocess,json,html,re,base64,gzip,hashlib
 here=Path(__file__).resolve().parent
@@ -51,7 +51,7 @@ for i,(p,t) in enumerate([('README','معرفی مخزن'),('ROADMAP','نقشه�
  add(repo/(p+'.md'),'ref-'+p.split('/')[1 if p=='docs/brand/README' else -1].replace('README','handoff' if p.startswith('docs/') else 'repo'),t,'اسناد فیت‌اطلس' if not i else None)
 ids={f:slug for f,slug,*_ in entries+archive}
 assert len(ids)==len(set(ids.values()))==len(entries)+len(archive)
-assert not set(docs.rglob('*.md'))-set(ids)-{here/'README.md'},set(docs.rglob('*.md'))-set(ids)
+assert not set(docs.rglob('*.md'))-set(ids)-{here/'README.md',here/'review/TECHNICAL.md'},set(docs.rglob('*.md'))-set(ids)
 def fmt(i):return str(i).translate(str.maketrans('0123456789','۰۱۲۳۴۵۶۷۸۹'))
 def link(x,f):
  if android in f.parents and x.startswith(gh+'blob/main/'):
@@ -105,6 +105,10 @@ def build(f,slug,t):
  return ''.join('<section class="leaf">'+''.join(map(elemstr,part))+'</section>' for part in pages)
 archiveNav=''
 cards=''
+review_ids=json.loads((here/'review-ids.json').read_text())
+assert set(review_ids)=={slug for _,slug,*_ in entries+archive}
+assert len(set(review_ids.values()))==len(review_ids) and all(re.fullmatch('[a-z0-9-]+',v) for v in review_ids.values())
+review_manifest=[]
 for i,(f,slug,label,group) in enumerate(entries+archive):
  arc=i>=len(entries);num=fmt(i+1-(len(entries) if arc else 0))
  line=(f'<h2>{group}</h2>' if group else '')+f'<a href="#{slug}" data-short="{label}"><small>{num}</small><span>{label}</span><i hidden>{icon("bookmark")}</i></a>'
@@ -113,11 +117,14 @@ for i,(f,slug,label,group) in enumerate(entries+archive):
   if group:cards+=('</div>' if cards else '')+f'<div><h2>{group}</h2>'
   cards+=f'<a href="#{slug}"><small>{num}</small><span>{label}</span>{icon("left")}</a>'
  else:nav+=line
- body+=f'<article id="doc-{slug}" data-route="{slug}" data-src="{blob+str(f.relative_to(repo))}" hidden>'+build(f,slug,label)+'</article>'
+ version=hashlib.sha256(f.read_bytes()+b'\0'+label.encode()).hexdigest()
+ review_id=review_ids[slug]
+ review_manifest.append(dict(id=review_id,route=slug,title=label,version=version,group='archive' if arc else 'chapter'))
+ body+=f'<article id="doc-{slug}" data-route="{slug}" data-review-id="{review_id}" data-version="{version}" data-src="{blob+str(f.relative_to(repo))}" hidden>'+build(f,slug,label)+'</article>'
 nav='<div id="bookIndex">'+nav+'</div><div id="archiveIndex" hidden>'+archiveNav+'</div>'
 doc=doc.replace('<!--CARDS-->',cards+'</div>').replace('ARCHIVECOUNT',fmt(len(archive))).replace('BOOKCOUNT',fmt(len(entries)))
 print('book, archive',len(entries),len(archive))
-doc=doc.replace('<!--NAV-->',nav).replace('<!--TEXT-->',body).replace('/*CSS*/',(read/'styles.css').read_text()).replace('/*JS*/',(read/'read.js').read_text())
+doc=doc.replace('<!--NAV-->',nav).replace('<!--TEXT-->',body).replace('/*CSS*/',(read/'styles.css').read_text()+'\n'+(read/'review.css').read_text()).replace('/*JS*/',(read/'read.js').read_text().replace('/*REVIEW_JS*/',(read/'review.js').read_text()))
 assets={'index.html':('text/html; charset=utf-8',doc.encode()),'vazir.woff2':('font/woff2',(read/'Vazirmatn-Variable.woff2').read_bytes()),'OFL-Vazirmatn.txt':('text/plain; charset=utf-8',(read/'OFL-Vazirmatn.txt').read_bytes())}
 for k,n in [('brand','horizontal-primary'),('reverse','horizontal-reverse'),('symbol','symbol-reverse'),('mark','symbol-primary')]:assets[k+'.svg']=('image/svg+xml',(brand/(n+'.svg')).read_bytes())
 packed={}
@@ -125,6 +132,6 @@ for k,(mime,data) in assets.items():
  (dest/k).write_bytes(data)
  binary=k.endswith('woff2');arr=data if binary else gzip.compress(data,mtime=0)
  packed['/'+k]=[mime,base64.b64encode(arr).decode(),hashlib.sha256(data).hexdigest()[:16],not binary]
-js='const files='+json.dumps(packed,separators=(',',':'))+';\n'+(read/'worker.js').read_text()
+js='const files='+json.dumps(packed,separators=(',',':'))+';\nconst REVIEW_DOCS='+json.dumps(review_manifest,ensure_ascii=False,separators=(',',':'))+';\n'+(read/'review-api.js').read_text()+'\n'+(read/'worker.js').read_text()
 (dest.parent/'worker.mjs').write_text(js)
 print(len(doc),len(js))

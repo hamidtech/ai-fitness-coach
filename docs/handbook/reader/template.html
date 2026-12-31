@@ -9,7 +9,7 @@
 <header><div class="bar">
 <button id="menu" aria-label="فهرست فصل‌ها" aria-controls="drawer" aria-expanded="false">@menu</button>
 <a href="#who-we-are" class="brand" aria-label="فیت‌اطلس، فصل اول"><img src="/brand.svg" alt="FitAtlas"><img src="/reverse.svg" alt="FitAtlas"></a>
-<div class="sections"><a href="#who-we-are" id="bookLink">کتابچهٔ محصول</a><a href="#archive" id="archiveLink">پژوهش و ممیزی</a></div>
+<div class="sections"><a href="#who-we-are" id="bookLink">کتابچهٔ محصول</a><a href="#archive" id="archiveLink">پژوهش و ممیزی</a><a href="#review-dashboard" id="reviewLink">بازبینی</a></div>
 <div class="actions"><button id="find" aria-label="جست‌وجو" title="جست‌وجو">@search</button><button id="mark" aria-label="نشان‌گذاری فصل" title="نشان‌گذاری فصل" aria-pressed="false">@bookmark</button><button id="display" title="تنظیمات مطالعه" aria-label="تنظیمات مطالعه" aria-expanded="false">@type</button>
 <a href="https://github.com/hamidtech/ai-fitness-coach/tree/docs/opengym-audit-2026-12-29/docs/handbook" aria-label="منبع در گیت‌هاب" title="منبع در گیت‌هاب" class="git">@code</a></div></div>
 <div class="track"><i id="progress"></i></div></header>
@@ -17,7 +17,7 @@
 <aside id="drawer"><div class="tocbar"><strong id="tocTitle">فهرست فصل‌ها</strong><button id="closemenu" aria-label="بستن فهرست">@close</button></div><nav aria-label="فهرست کتاب"><!--NAV--></nav>
 <div class="meta">ویرایش ۰٫۲ · ۸ دی ۱۴۰۵</div></aside>
 <div id="shade" hidden></div>
-<main id="content" tabindex="-1">
+<main id="content" tabindex="-1"><div id="readingPane">
 <section id="cover"><canvas aria-hidden="true"></canvas><div><h1>کتابچهٔ محصول<br><span>فیت‌اطلس</span></h1><p>BOOKCOUNT فصل و ARCHIVECOUNT سند پژوهشی و مرجع</p></div><img src="/symbol.svg" alt=""></section>
 <div id="homeLinks" class="leadLinks"><a href="#foundation-map">راهنمای مطالعه @left</a><a href="#archive">آرشیو ممیزی‌ها @left</a></div><div id="context"><span id="chapter"></span><span id="length"></span><div id="jumpPanel" hidden><button id="earlyBack" aria-label="رفتن به صفحهٔ قبل">@right</button><button id="jumpPicker" title="انتخاب صفحه"></button><button id="earlyForward" aria-label="رفتن به صفحهٔ بعد">@left</button></div></div><div id="continued" dir="auto" hidden></div>
 <section hidden id="archive"><h1>پژوهش و ممیزی</h1><p>ARCHIVECOUNT سند و نمایه از دفتر تغذیه، مربی اندروید، فیت‌اطلس و OpenGym. گزارش‌ها مربوط به زمان بررسی‌اند. بخشی از آزمون‌های عملی هنوز باز است.</p>
@@ -31,6 +31,36 @@
 <button id="pageForward" aria-label="صفحهٔ بعد">@left</button></div>
 <div class="doclinks"><a id="origin" target="_blank" rel="noopener">متن مرجع در گیت‌هاب @code</a><button id="top">بالای صفحه</button></div>
 <div id="turn" class="turn"><a id="prev">@right<span></span></a><a id="next"><span></span>@left</a></div>
+<section id="reviewDashboard" hidden aria-labelledby="reviewDashboardTitle">
+<h1 id="reviewDashboardTitle">پیشرفت بازبینی</h1>
+<p id="dashboardMessage" role="status">این بخش فقط برای مالک پروژه در دسترس است.</p>
+<a class="reviewLogin review-button" id="dashboardLogin" href="/review/login?return=review-dashboard">ورود مالک</a>
+<div id="dashboardBody" hidden>
+<div class="review-progress"><div><strong id="reviewsPercent"></strong><span>پیشرفت بازبینی</span></div><progress id="reviewsProgress" value="0" max="100" aria-label="درصد پیشرفت بازبینی"></progress><p id="reviewCounts"></p></div>
+<div class="review-metrics" id="reviewMetrics"></div>
+<div class="review-dashboard-actions"><a href="/review/api/export.json" class="review-button" download>خروجی JSON</a><a href="/review/api/export.md" class="review-button" download>خروجی Markdown</a><button id="refreshDashboard" class="review-button">به‌روزرسانی</button></div>
+<h2>اسناد</h2><div class="review-filters"><label>جست‌وجوی سند<input id="reviewSearch" type="search" dir="auto" placeholder="نام یا شناسهٔ سند"></label><label>وضعیت<select id="reviewFilter"></select></label></div>
+<p id="reviewResultsCount" role="status"></p><div id="reviewRows"></div>
+<h2>آخرین بازخوردها</h2><div id="reviewRecent"></div>
+</div></section>
+</div>
+<section id="reviewPanel" hidden aria-labelledby="reviewPanelTitle">
+<div class="review-heading"><h2 id="reviewPanelTitle">بازبینی سند</h2><button id="reviewToggle" aria-expanded="true" aria-controls="reviewDetails" title="بستن پنل">@minus</button></div>
+<div id="reviewDetails">
+<p id="reviewDocTitle" dir="auto"></p>
+<p id="reviewMessage" role="status">بازخوردهای مالک خصوصی هستند.</p>
+<a id="reviewLogin" class="review-button reviewLogin" href="/review/login">ورود مالک</a>
+<button id="reviewRetry" class="review-button" hidden>تلاش مجدد</button>
+<div id="reviewEditor" hidden>
+<div class="review-current"><span id="reviewCurrentStatus"></span><span id="reviewLastSaved"></span></div>
+<label for="reviewStatus">وضعیت بازبینی</label><select id="reviewStatus"></select>
+<label for="reviewFeedback">نظر و توضیحات</label><textarea id="reviewFeedback" dir="auto" rows="6" maxlength="20000" placeholder="دیدگاه یا تغییرات پیشنهادی…"></textarea>
+<div id="reviewConflict" hidden><p id="reviewConflictText"></p><div id="reviewServerText" dir="auto"></div><button id="reviewUseServer" class="review-button">بارگیری نسخهٔ سرور</button><button id="reviewKeepDraft" class="review-button">نگه داشتن پیش‌نویس من</button></div>
+<div class="review-savebar"><button id="reviewSave" class="review-primary">ذخیره بازخورد</button><span id="reviewDraftState" aria-live="polite"></span></div>
+<div class="review-version" dir="ltr"><span>Doc: </span><code id="reviewVersion"></code></div>
+<details id="reviewHistory"><summary>تاریخچهٔ تغییرات <span id="reviewHistoryCount"></span></summary><div id="reviewHistoryRows"></div></details>
+</div></div>
+</section>
 <footer><a href="/OFL-Vazirmatn.txt">مجوز قلم وزیرمتن</a><span lang="en" dir="ltr">Made with ❤️ Hamid</span></footer>
 </main></div>
 <dialog id="preferences" aria-labelledby="pt"><div class="dt"><strong id="pt">تنظیمات مطالعه</strong><button aria-label="بستن">@close</button></div>
