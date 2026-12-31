@@ -47,3 +47,11 @@ The panel is next to the text on wide desktop, under document navigation on smal
 ## Design and verification
 
 Adapted the existing reader rather than replacing it. Applied the Impeccable craft-floor and harden guides (read/operate modes, existing colors, responsive composition, error and empty states, explicit conflict resolution) and Mobile Native (16px inputs, usable touch targets, safe viewport). The original context launcher was not executable in this environment, so existing PRODUCT/DESIGN were read directly. The fixture tests use synthetic identities and an in-memory SQLite stand-in for D1; no production feedback is fabricated. Browser runner requires a real Chromium binary. 
+
+### Release verification (2026-12-31)
+
+- Worker deployment confirmed with all four review bindings; Access path and owner-only policy verified. Public chapter rendered in Cloudflare Browser Rendering (all 75 articles; guest editor hidden). Real /review/login presented the Cloudflare Access sign-in page. The D1 conditional INSERT/RETURNING executed with a deliberately false predicate: 0 changed rows; database remains empty.
+- Build verification: 75 documents, 272 internal links, 848 pagination pages (including 12,452 TSV rows), stable IDs and 64-character versions. API unit/integration fixture passed all assertions in review/test.mjs, including concurrency and invalidation. 
+- Browser Rendering tested the deployed reader with in-page mock API responses, isolated synthetic text and no real private API requests: desktop 1440×960 and mobile 390×844, editor visibility, draft storage, save, network error retention, conflict display and explicit resolution, collapse, dashboard, filter, restoration, history, no horizontal overflow. Screenshots inspected at both sizes. No fixtures were written to production. Local Playwright test runner could not launch since Chromium executable was missing in the sandbox; the test is available for independent execution. Real owner's OTP and a real authenticated write from two physical devices remain the owner's acceptance check.
+- Main branch remained unchanged; no product, Actions or Release changes.
+
