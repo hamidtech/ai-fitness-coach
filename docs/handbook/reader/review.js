@@ -7,7 +7,8 @@ const rvDraftKey=id=>'review-draft-v1-'+id;
 let rvAuth=false,rvCurrent=null,rvBase=null,rvDraft=null,rvConflict=null,rvEpoch=0,rvSaving=false,rvWantRetry=false,rvDashboard=null,rvView=false;
 const rvLoginReturn=new URL(location.href).searchParams.get('review')==='1';
 if(rvLoginReturn){const u=new URL(location.href);u.searchParams.delete('review');history.replaceState({},'',u.pathname+u.search+u.hash);set('review-session',true)}
-const rvAuto=rvLoginReturn||get('review-session',false);
+// A guest never contacts Access automatically. Only a prior successful session/login return is probed.
+const rvAuto=()=>get('review-session',false);
 $('reviewStatus').replaceChildren(...rvStatuses.map(s=>new Option(rvLabels[s],s)));
 $('reviewFilter').replaceChildren(new Option('همهٔ وضعیت‌ها',''),...Object.keys(rvLabels).map(s=>new Option(rvLabels[s],s)));
 function rvMessage(t){$('reviewMessage').textContent=t}
@@ -95,9 +96,9 @@ function reviewNavigate(article,dashboard,route){
  $('reviewStatus').disabled=false;$('reviewFeedback').readOnly=false;$('reviewEditor').hidden=true;$('reviewRetry').hidden=true;$('reviewLogin').hidden=false;$('reviewConflict').hidden=true;
  $('reviewHistory').open=false;
  $('dashboardBody').hidden=true;$('dashboardLogin').hidden=false;
- if(article){$('reviewDocTitle').textContent=article.querySelector('h1').textContent;$('reviewLogin').href=rvLoginLink(route);rvMessage('بازخوردهای مالک خصوصی هستند.')}
- if(dashboard){$('dashboardMessage').textContent='این بخش فقط برای مالک پروژه در دسترس است.'}
- if((article||dashboard)&&(rvAuth||rvAuto))rvCheck().then(ok=>{if(epoch!==rvEpoch)return;if(ok){if(dashboard)rvLoadDashboard(epoch);else rvLoad(epoch)}});
+ if(article){$('reviewDocTitle').textContent=article.querySelector('h1').textContent;$('reviewLogin').href=rvLoginLink(route);rvMessage('مطالعهٔ این سند آزاد است. برای مشاهده یا ثبت بازخورد خصوصی وارد شوید.')}
+ if(dashboard){$('dashboardMessage').textContent='مطالعهٔ کتابچه برای همه آزاد است. برای دیدن وضعیت‌ها و بازخوردهای خصوصی، وارد حساب مالک شوید.'}
+ if((article||dashboard)&&(rvAuth||rvAuto()))rvCheck().then(ok=>{if(epoch!==rvEpoch)return;if(ok){if(dashboard)rvLoadDashboard(epoch);else rvLoad(epoch)}});
 }
 function rvEdit(){
  if(!rvCurrent||!rvBase||rvSaving)return;
