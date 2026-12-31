@@ -9,8 +9,20 @@ const rvLoginReturn=new URL(location.href).searchParams.get('review')==='1';
 if(rvLoginReturn){const u=new URL(location.href);u.searchParams.delete('review');history.replaceState({},'',u.pathname+u.search+u.hash);set('review-session',true)}
 // A guest never contacts Access automatically. Only a prior successful session/login return is probed.
 const rvAuto=()=>get('review-session',false);
-$('reviewStatus').replaceChildren(...rvStatuses.map(s=>new Option(rvLabels[s],s)));
-$('reviewFilter').replaceChildren(new Option('همهٔ وضعیت‌ها',''),...Object.keys(rvLabels).map(s=>new Option(rvLabels[s],s)));
+// Native radio controls preserve keyboard navigation and single-selection semantics.
+function rvChips(id,options,initial){
+ const field=$(id),group=rvNode('div',null,'review-chips');
+ for(const [value,label] of options){
+  const item=rvNode('label',null,'review-chip');item.dataset.state=value||'all';
+  const input=document.createElement('input');input.type='radio';input.name=id;input.value=value;input.checked=value===initial;
+  const face=rvNode('span',label,'review-chip-face');item.append(input,face);group.append(item);
+ }
+ field.append(group);
+}
+function rvSelected(id){return $(id).querySelector('input:checked')?.value??''}
+function rvChoose(id,value){for(const input of $(id).querySelectorAll('input'))input.checked=input.value===value}
+rvChips('reviewStatus',rvStatuses.map(s=>[s,rvLabels[s]]),'unreviewed');
+rvChips('reviewFilter',[['','همهٔ وضعیت‌ها'],...Object.keys(rvLabels).map(s=>[s,rvLabels[s]])],'');
 function rvMessage(t){$('reviewMessage').textContent=t}
 function rvLoginLink(route){return '/review/login?return='+encodeURIComponent(route)}
 function rvPanelOpen(open){$('reviewDetails').hidden=!open;$('reviewPanel').dataset.collapsed=String(!open);$('reviewToggle').setAttribute('aria-expanded',open);$('reviewToggle').title=open?'بستن پنل':'باز کردن پنل';$('reviewToggle').setAttribute('aria-label',$('reviewToggle').title);$('reviewToggle').querySelector('path').setAttribute('d',open?'M5 12H19':'M5 12H19M12 5V19');set('review-open',open)}
@@ -37,7 +49,7 @@ function rvPersist(){
 }
 function rvClear(id){try{localStorage.removeItem('atlas-'+rvDraftKey(id))}catch{}}
 function rvStatusUI(doc){
- $('reviewCurrentStatus').textContent=rvLabels[doc.status];
+ $('reviewCurrentStatus').textContent=rvLabels[doc.status];$('reviewCurrentStatus').dataset.state=doc.status;
  $('reviewLastSaved').textContent=rvDate(doc.saved_at);
  $('reviewVersion').textContent=doc.version.slice(0,12)+' · r'+doc.revision;
 }
@@ -51,7 +63,7 @@ function rvEvent(e,doc){
  box.append(rvNode('strong',rvLabels[e.status]||e.status),rvNode('span',rvDate(e.saved_at)+' · نسخهٔ بازخورد '+fa(e.revision)),rvNode('span','Document: '+e.doc_version.slice(0,12)));
  const t=rvNode('p',e.feedback||'بدون توضیح');t.dir='auto';box.append(t);return box;
 }
-function rvSetInputs(status,note){$('reviewStatus').value=status;$('reviewFeedback').value=note}
+function rvSetInputs(status,note){rvChoose('reviewStatus',status);$('reviewFeedback').value=note}
 function rvConflictUI(doc,reason){
  rvConflict=doc;
  $('reviewConflict').hidden=false;
@@ -102,7 +114,7 @@ function reviewNavigate(article,dashboard,route){
 }
 function rvEdit(){
  if(!rvCurrent||!rvBase||rvSaving)return;
- rvDraft={revision:rvDraft?.revision??rvBase.revision,version:rvDraft?.version??rvCurrent.version,status:$('reviewStatus').value,feedback:$('reviewFeedback').value,mutation_id:crypto.randomUUID()};
+ rvDraft={revision:rvDraft?.revision??rvBase.revision,version:rvDraft?.version??rvCurrent.version,status:rvSelected('reviewStatus'),feedback:$('reviewFeedback').value,mutation_id:crypto.randomUUID()};
  rvPersist();$('reviewSave').disabled=!!rvConflict;
 }
 $('reviewStatus').onchange=rvEdit;$('reviewFeedback').oninput=rvEdit;
@@ -110,7 +122,7 @@ $('reviewRetry').onclick=()=>rvCheck().then(ok=>{if(ok)rvLoad(rvEpoch);else {$('
 $('reviewKeepDraft').onclick=()=>{
  if(!rvConflict||!rvCurrent||rvCurrent.version!==rvConflict.version)return;
  rvBase=rvConflict;rvStatusUI(rvBase);
- rvDraft={revision:rvBase.revision,version:rvBase.version,status:$('reviewStatus').value,feedback:$('reviewFeedback').value,mutation_id:crypto.randomUUID()};
+ rvDraft={revision:rvBase.revision,version:rvBase.version,status:rvSelected('reviewStatus'),feedback:$('reviewFeedback').value,mutation_id:crypto.randomUUID()};
  rvConflict=null;$('reviewConflict').hidden=true;$('reviewSave').disabled=false;rvPersist();rvMessage('پیش‌نویس شما با نسخهٔ جدید سرور تطبیق داده شد. برای ثبت، ذخیره را بزنید.');
 };
 $('reviewUseServer').onclick=()=>{
@@ -155,10 +167,10 @@ async function rvLoadDashboard(epoch){
 }
 function rvDashboardRows(){
  if(!rvDashboard)return;
- const q=norm($('reviewSearch').value),status=$('reviewFilter').value;
+ const q=norm($('reviewSearch').value),status=rvSelected('reviewFilter');
  const rows=rvDashboard.docs.filter(d=>(!status||d.status===status)&&(!q||norm(d.title+' '+d.id).includes(q)));
  $('reviewResultsCount').textContent=fa(rows.length)+' سند';
- $('reviewRows').replaceChildren(...(rows.length?rows.map(d=>{const row=rvNode('div',null,'review-reviewrow'),left=rvNode('div'),a=rvNode('a',d.title);a.href='#'+d.route;left.append(a,rvNode('small',d.group==='chapter'?'کتابچهٔ محصول':'پژوهش و ممیزی'));const right=rvNode('div',null,'review-row-state');right.append(rvNode('strong',rvLabels[d.status]),rvNode('small',d.saved_at?rvDate(d.saved_at):'—'));row.append(left,right);return row}):[rvNode('p','سندی با این فیلتر پیدا نشد.')]));
+ $('reviewRows').replaceChildren(...(rows.length?rows.map(d=>{const row=rvNode('div',null,'review-reviewrow'),left=rvNode('div'),a=rvNode('a',d.title);a.href='#'+d.route;left.append(a,rvNode('small',d.group==='chapter'?'کتابچهٔ محصول':'پژوهش و ممیزی'));const right=rvNode('div',null,'review-row-state');const state=rvNode('strong',rvLabels[d.status],'review-state-label');state.dataset.state=d.status;right.append(state,rvNode('small',d.saved_at?rvDate(d.saved_at):'—'));row.append(left,right);return row}):[rvNode('p','سندی با این فیلتر پیدا نشد.')]));
 }
 $('reviewFilter').onchange=$('reviewSearch').oninput=rvDashboardRows;
 $('refreshDashboard').onclick=()=>rvLoadDashboard(rvEpoch);

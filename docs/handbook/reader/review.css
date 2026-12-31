@@ -49,3 +49,36 @@
 @media(max-width:620px){.sections a{font-size:13px;padding-inline:4px}.review-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.review-filters{grid-template-columns:1fr}.review-reviewrow{grid-template-columns:minmax(0,1fr) minmax(0,115px)}.review-heading h2{font-size:18px}}
 @media(hover:hover) and (pointer:fine){.review-button:hover{background:var(--hover)}.review-primary:enabled:hover{background:var(--accent);filter:brightness(.92)}}
 @media print{#reviewPanel,#reviewDashboard,#reviewLink{display:none!important}main{display:block!important}}
+
+
+/* Semantic colors, distinct from selected/unselected state; no color-only cues. */
+[data-state=all],[data-state=unreviewed]{--chip-ink:#475569;--chip-surface:#edf0f3;--chip-line:#8290a0}
+[data-state=in_progress]{--chip-ink:#175a99;--chip-surface:#e8f2fc;--chip-line:#6395ca}
+[data-state=approved]{--chip-ink:#166345;--chip-surface:#e2f5ea;--chip-line:#65a98a}
+[data-state=needs_changes]{--chip-ink:#92400e;--chip-surface:#fff0db;--chip-line:#c68a44}
+[data-state=needs_research]{--chip-ink:#61419a;--chip-surface:#f1e9ff;--chip-line:#a18ac9}
+[data-state=rejected]{--chip-ink:#a12637;--chip-surface:#fde9ec;--chip-line:#d18490}
+[data-state=needs_rereview]{--chip-ink:#855b08;--chip-surface:#fff5cc;--chip-line:#b9a153}
+[data-theme=dark] [data-state=all],[data-theme=dark] [data-state=unreviewed]{--chip-ink:#d1d5db;--chip-surface:#303b48;--chip-line:#8693a7}
+[data-theme=dark] [data-state=in_progress]{--chip-ink:#a9d1ff;--chip-surface:#172f4d;--chip-line:#719dce}
+[data-theme=dark] [data-state=approved]{--chip-ink:#a1e5c0;--chip-surface:#153c2d;--chip-line:#6bae90}
+[data-theme=dark] [data-state=needs_changes]{--chip-ink:#ffd3a1;--chip-surface:#4b311b;--chip-line:#d79858}
+[data-theme=dark] [data-state=needs_research]{--chip-ink:#ddc6ff;--chip-surface:#362650;--chip-line:#b89bdb}
+[data-theme=dark] [data-state=rejected]{--chip-ink:#ffb8c2;--chip-surface:#4d232c;--chip-line:#d68e9b}
+[data-theme=dark] [data-state=needs_rereview]{--chip-ink:#f7de88;--chip-surface:#453917;--chip-line:#c9ae58}
+.review-chipset{min-width:0;border:0;margin:12px 0;padding:0}
+.review-chipset legend{padding:0;margin:0 0 8px;font-weight:650;font-size:14px}
+.review-chips{display:flex;flex-wrap:wrap;align-items:center;gap:7px}
+#reviewEditor .review-chip,.review-filters .review-chip{display:inline-flex;position:relative;margin:0;max-width:100%;font-size:13px;line-height:1.35;font-weight:600;cursor:pointer;touch-action:manipulation}
+.review-chip input{position:absolute;opacity:0;width:1px;height:1px;inset-inline-start:0}
+.review-chip-face{display:inline-flex;align-items:center;min-height:40px;padding:8px 11px;border-radius:999px;border:1px solid var(--chip-line);background:var(--chip-surface);color:var(--chip-ink);gap:5px;overflow-wrap:anywhere}
+.review-chip-face::before{content:"";width:12px;height:12px;flex-shrink:0;border:1px solid currentColor;border-radius:50%;box-sizing:border-box}
+.review-chip input:checked+.review-chip-face{box-shadow:inset 0 0 0 1px var(--chip-ink);border-color:var(--chip-ink);font-weight:750}
+.review-chip input:checked+.review-chip-face::before{border:3px solid var(--chip-ink);background:var(--chip-surface)}
+.review-chip input:focus-visible+.review-chip-face{outline:2px solid var(--accent);outline-offset:3px}
+.review-chip input:disabled+.review-chip-face{opacity:.55;cursor:not-allowed}
+#reviewCurrentStatus,.review-state-label{color:var(--chip-ink);font-weight:700}
+.review-filters{grid-template-columns:1fr}
+.review-filters .review-chipset{margin:0}
+@media(pointer:coarse){.review-chip-face{min-height:44px}}
+@media(hover:hover) and (pointer:fine){.review-chip input:not(:disabled)+.review-chip-face:hover{border-color:var(--chip-ink)}}

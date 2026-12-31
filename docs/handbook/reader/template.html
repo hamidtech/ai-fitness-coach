@@ -39,7 +39,7 @@
 <div class="review-progress"><div><strong id="reviewsPercent"></strong><span>پیشرفت بازبینی</span></div><progress id="reviewsProgress" value="0" max="100" aria-label="درصد پیشرفت بازبینی"></progress><p id="reviewCounts"></p></div>
 <div class="review-metrics" id="reviewMetrics"></div>
 <div class="review-dashboard-actions"><a href="/review/api/export.json" class="review-button" download>خروجی JSON</a><a href="/review/api/export.md" class="review-button" download>خروجی Markdown</a><button id="refreshDashboard" class="review-button">به‌روزرسانی</button></div>
-<h2>اسناد</h2><div class="review-filters"><label>جست‌وجوی سند<input id="reviewSearch" type="search" dir="auto" placeholder="نام یا شناسهٔ سند"></label><label>وضعیت<select id="reviewFilter"></select></label></div>
+<h2>اسناد</h2><div class="review-filters"><label>جست‌وجوی سند<input id="reviewSearch" type="search" dir="auto" placeholder="نام یا شناسهٔ سند"></label><fieldset id="reviewFilter" class="review-chipset"><legend>فیلتر وضعیت</legend></fieldset></div>
 <p id="reviewResultsCount" role="status"></p><div id="reviewRows"></div>
 <h2>آخرین بازخوردها</h2><div id="reviewRecent"></div>
 </div></section>
@@ -53,7 +53,7 @@
 <button id="reviewRetry" class="review-button" hidden>تلاش مجدد</button>
 <div id="reviewEditor" hidden>
 <div class="review-current"><span id="reviewCurrentStatus"></span><span id="reviewLastSaved"></span></div>
-<label for="reviewStatus">وضعیت بازبینی</label><select id="reviewStatus"></select>
+<fieldset id="reviewStatus" class="review-chipset"><legend>وضعیت بازبینی</legend></fieldset>
 <label for="reviewFeedback">نظر و توضیحات</label><textarea id="reviewFeedback" dir="auto" rows="6" maxlength="20000" placeholder="دیدگاه یا تغییرات پیشنهادی…"></textarea>
 <div id="reviewConflict" hidden><p id="reviewConflictText"></p><div id="reviewServerText" dir="auto"></div><button id="reviewUseServer" class="review-button">بارگیری نسخهٔ سرور</button><button id="reviewKeepDraft" class="review-button">نگه داشتن پیش‌نویس من</button></div>
 <div class="review-savebar"><button id="reviewSave" class="review-primary">ذخیره بازخورد</button><span id="reviewDraftState" aria-live="polite"></span></div>
